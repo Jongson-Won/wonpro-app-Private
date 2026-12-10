@@ -1,5 +1,5 @@
 // 원프로 AI 플랫폼 서비스워커 — 오프라인 실행 + 업데이트 자동 반영
-const CACHE = 'wonpro-v4';
+const CACHE = 'wonpro-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

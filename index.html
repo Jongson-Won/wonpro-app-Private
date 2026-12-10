@@ -179,6 +179,29 @@ input[type=date],input[type=time]{color-scheme:dark}
 .pipe .ln{flex:0 0 18px;height:2px;background:linear-gradient(90deg,var(--emerald),rgba(52,211,153,.2));margin-bottom:34px}
 .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--tx3)}
 
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pc .pt{display:flex;align-items:center;gap:10px}
+.pc .pt .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(52,211,153,.14);flex:none}
+.pc .pt b{font-size:14.5px;display:block}.pc .pt span{font-size:12px;color:var(--tx3)}
+.pc .meta{display:flex;flex-wrap:wrap;gap:6px}
+.pc .run{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tx2);background:var(--bg2);border-radius:10px;padding:9px 11px}
+.pc .run .dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
+.pc .run .dot.ok{background:var(--emerald)}.pc .run .dot.ng{background:var(--red)}.pc .run .dot.go{background:var(--amber);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pc .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sec-stock .pc .acts .btn{padding:10px 8px;font-size:12.5px}
+.up{color:#F87171}.dn{color:#60A5FA}
+.mini{display:inline-flex;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(148,178,224,.1);color:var(--tx2);margin-right:4px}
+.li.tap{cursor:pointer;border-radius:12px;margin:0 -6px;padding:11px 6px}
+.li.tap:hover{background:rgba(148,178,224,.05)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kv label{font-size:11.5px;font-weight:700;color:var(--tx3);display:block;margin-bottom:4px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.calc div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.calc b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.calc span{font-size:11px;color:var(--tx3);font-weight:600}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.links a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:11.5px;font-weight:700}
+.links a i{font-style:normal;font-size:18px}
 /* Car */
 .veh{border-radius:22px;padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--vc) 22%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--vc) 30%,transparent);position:relative;overflow:hidden}
 .veh .vtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -317,38 +340,40 @@ input[type=date],input[type=time]{color-scheme:dark}
 
   <!-- ═══ 주식 ═══ -->
   <section id="sec-stock">
-    <div class="sec-head"><h2>주식 브리핑</h2><span class="sub">AI 투자 브리핑</span></div>
+    <div class="sec-head"><h2>주식 브리핑</h2><button class="btn sm ghost" onclick="ghSetup()" id="gh-set-btn">⚙ 연동 설정</button></div>
     <div class="hero">
-      <div class="eyebrow"><svg class="i" data-ic="stock" style="width:15px;height:15px"></svg>관심 종목</div>
-      <div class="big" id="st-count">0<small>종목 브리핑 중</small></div>
-      <div class="cap">매일 아침 Claude가 분석해 메일·카카오톡으로 보냅니다</div>
+      <div class="eyebrow"><svg class="i" data-ic="stock" style="width:15px;height:15px"></svg>다음 자동 브리핑</div>
+      <div class="big" id="st-nextbig">-</div>
+      <div class="cap" id="st-nextcap">평일 08:30 · 16:10 (KST) 자동 발송</div>
       <div class="stats">
-        <div class="stat"><b>07:30</b><span>발송 시각</span></div>
-        <div class="stat"><b>2채널</b><span>메일·카톡</span></div>
-        <div class="stat"><b id="st-next">-</b><span>다음 발송</span></div>
+        <div class="stat"><b id="st-n">0</b><span>관리 종목</span></div>
+        <div class="stat"><b id="st-hold">-</b><span>보유 평가액</span></div>
+        <div class="stat"><b id="st-pl">-</b><span>평가 손익</span></div>
       </div>
     </div>
-    <div class="grid g2 block">
-      <div class="card">
-        <div class="card-t">관심 종목<span class="cnt" id="st-cnt2"></span></div>
-        <div id="stock-list"></div>
-        <div class="f2" style="grid-template-columns:1.6fr 1fr">
-          <input id="st-name" placeholder="종목명">
-          <input id="st-code" placeholder="종목코드" inputmode="numeric">
-        </div>
-        <button class="btn wide" onclick="addStock()">종목 추가</button>
+
+    <div class="block">
+      <div class="sec-head"><h3>브리핑 시스템</h3><span class="sub" id="gh-state">GitHub 연동 안 됨</span></div>
+      <div class="grid g2" id="pipe-list"></div>
+    </div>
+
+    <div class="card block">
+      <div class="card-t">종목 관리<span class="cnt" id="st-cnt2"></span></div>
+      <div class="seg" id="st-seg"></div>
+      <div id="stock-list" style="margin-top:6px"></div>
+      <div class="f3" style="grid-template-columns:1.5fr 1fr 1fr">
+        <input id="st-name" placeholder="종목명">
+        <input id="st-code" placeholder="종목코드" inputmode="numeric" maxlength="6">
+        <select id="st-grp"><option>관심</option><option>메인</option><option>연계</option></select>
       </div>
-      <div class="card">
-        <div class="card-t">브리핑 파이프라인</div>
-        <div class="pipe">
-          <div class="st"><i>⚙</i><b>수집</b><span>GitHub Actions</span></div><div class="ln"></div>
-          <div class="st"><i>✦</i><b>분석</b><span>Claude API</span></div><div class="ln"></div>
-          <div class="st"><i>✉</i><b>발송</b><span>메일·카톡</span></div>
-        </div>
-        <div class="f1"><input id="st-memo" placeholder="시스템 메모 (예: 카카오 토큰 갱신일)"></div>
-        <button class="btn ghost wide" onclick="saveStockMemo()">메모 저장</button>
-        <div class="note" id="st-memo-view"></div>
-      </div>
+      <button class="btn wide" onclick="addStock()">종목 추가</button>
+      <div class="note">종목을 누르면 보유수량·평균단가·목표가·손절가·투자 포인트를 관리하고 네이버증권·공시·뉴스로 바로 이동합니다.</div>
+    </div>
+
+    <div class="card block">
+      <div class="card-t">시스템 메모</div>
+      <div style="display:flex;gap:8px"><input id="st-memo" placeholder="예: 카카오 토큰 갱신일, API 충전일"><button class="btn ghost" onclick="saveStockMemo()">저장</button></div>
+      <div class="note" id="st-memo-view"></div>
     </div>
   </section>
 
@@ -502,7 +527,7 @@ input[type=date],input[type=time]{color-scheme:dark}
         <button class="chip" onclick="quick('이번 달 차량 지출 요약해줘')">차량 지출</button>
         <button class="chip" onclick="quick('내 골프 기록 분석하고 개선점 알려줘')">골프 분석</button>
         <button class="chip" onclick="quick('블로그 콘텐츠 아이디어 5개 제안해줘')">블로그 아이디어</button>
-        <button class="chip" onclick="quick('관심종목 체크포인트 알려줘')">주식 체크</button>
+        <button class="chip" onclick="quick('내 보유 종목 손익과 목표가·손절가 기준으로 오늘 체크포인트 정리해줘')">주식 체크</button>
       </div>
       <div class="chat-in">
         <input id="chat-input" placeholder="메시지 입력" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendChat()">
@@ -557,10 +582,28 @@ function seg(id, items, cur, onPick) {
 }
 
 /* ── 데이터 ── */
-let stocks = store.get('stocks', [
-  { name: '중원첨단소재', code: '000000' },
-  { name: '삼성중공업', code: '010140' }
-]);
+// 실제 브리핑 시스템(GitHub: Jongson-Won/jungang-briefing) 구성
+const PIPES = {
+  p1: { id: 'p1', wf: 'briefing.yml', name: '중앙첨단소재 브리핑', icon: '🔋', ch: '네이버 메일', target: '중앙첨단소재 · 엔켐', desc: '2차전지 소재 5계층 분석' },
+  p2: { id: 'p2', wf: 'samsung.yml', name: '삼성중공업 브리핑', icon: '🚢', ch: '카카오톡', target: '삼성중공업 + 조선 4종', desc: '조선·해양 심층 + 관심종목 요약' }
+};
+const GH_REPO = 'Jongson-Won/jungang-briefing';
+const DEFAULT_STOCKS = [
+  { code: '051980', name: '중앙첨단소재', grp: '메인', pipe: 'p1' },
+  { code: '348370', name: '엔켐', grp: '연계', pipe: 'p1' },
+  { code: '010140', name: '삼성중공업', grp: '메인', pipe: 'p2' },
+  { code: '329180', name: 'HD현대중공업', grp: '관심', pipe: 'p2' },
+  { code: '042660', name: '한화오션', grp: '관심', pipe: 'p2' },
+  { code: '009540', name: 'HD한국조선해양', grp: '관심', pipe: 'p2' },
+  { code: '010620', name: 'HD현대미포', grp: '관심', pipe: 'p2' }
+];
+let stocks = store.get('stocks', null);
+if (!stocks || store.get('stocksV', 1) < 2) {                 // 이전 버전 데이터 → 실제 구성으로 이전
+  const old = (stocks || []).filter(x => x.code && x.code !== '000000' && x.name !== '중원첨단소재');
+  stocks = DEFAULT_STOCKS.map(d => ({ ...d, ...(old.find(o => o.code === d.code) || {}), grp: d.grp, pipe: d.pipe }));
+  old.forEach(o => { if (!stocks.some(x => x.code === o.code)) stocks.push({ grp: '관심', ...o }); });
+  store.set('stocks', stocks); store.set('stocksV', 2);
+}
 let carLogs = store.get('carLogs', []);
 let rounds = store.get('rounds', []);
 let snsLinks = store.get('sns', [
@@ -591,8 +634,7 @@ function tickClock() {
   $('date').textContent = n.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
   const h = n.getHours();
   $('greet').textContent = (h < 6 ? '늦은 밤이네요' : h < 12 ? '좋은 아침입니다' : h < 18 ? '좋은 오후입니다' : '좋은 저녁입니다') + ', 원프로님';
-  const next = new Date(n); next.setHours(7, 30, 0, 0); if (n > next) next.setDate(next.getDate() + 1);
-  $('st-next').textContent = next.getDate() === n.getDate() ? '오늘' : '내일';
+  renderNextRun();
 }
 const evKey = s => s.date + (s.time || '00:00');
 function allEvents() {
@@ -602,11 +644,11 @@ function nextSched() { const t = today(); return allEvents().filter(s => s.date 
 function renderTicker() {
   const up = nextSched(), last = rounds[rounds.length - 1];
   const items = [
-    `관심종목 <b>${esc(stocks.map(s => s.name).join(' · ') || '없음')}</b>`,
+    `메인 종목 <b>${esc(stocks.filter(s => s.grp === '메인').map(s => s.name).join(' · ') || '없음')}</b>`,
     up ? `다음 일정 <b>${dday(up.date)} ${esc(up.title)}</b>` : `일정을 등록해 보세요`,
     `이번 달 차량비 <b>${won(monthCarCost())}원</b>`,
     last ? `핸디캡 <b>${calcHcp()}</b> · 최근 ${esc(last.course)} <b>${last.score}타</b>` : `골프 라운드를 기록해 보세요`,
-    `브리핑 <b>매일 07:30</b> 메일 · 카카오톡 발송`
+    `다음 주식 브리핑 <b>${nextRunLabel()}</b> · 메일·카카오톡`
   ].map(t => `<span>${t}</span>`).join('');
   $('ticker').innerHTML = items + items;
   $('greet-sub').innerHTML = up ? `다음 일정은 <b>${dday(up.date)} · ${esc(up.title)}</b> 입니다` : `오늘도 좋은 하루 보내세요`;
@@ -622,24 +664,193 @@ function go(s) {
 }
 
 /* ── 주식 ── */
+const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : null; };
+const pct = (a, b) => (a != null && b) ? (a / b - 1) * 100 : null;
+const fmtPct = v => v == null ? '-' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+const pcls = v => v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '';
+const wonShort = v => { if (v == null) return '-'; const a = Math.abs(v); const sg = v < 0 ? '-' : ''; return a >= 1e8 ? sg + (a / 1e8).toFixed(2) + '억' : a >= 1e4 ? sg + Math.round(a / 1e4).toLocaleString('ko-KR') + '만' : sg + Math.round(a).toLocaleString('ko-KR'); };
+function nextRun(now = new Date()) {
+  for (let d = 0; d < 8; d++) {
+    for (const [h, m] of [[8, 30], [16, 10]]) {
+      const t = new Date(now); t.setDate(now.getDate() + d); t.setHours(h, m, 0, 0);
+      if (t > now && t.getDay() >= 1 && t.getDay() <= 5) return t;
+    }
+  }
+}
+function nextRunLabel() {
+  const t = nextRun(), n = new Date(); if (!t) return '-';
+  const dd = Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date(n).setHours(0, 0, 0, 0)) / 86400000);
+  return (dd === 0 ? '오늘' : dd === 1 ? '내일' : `${t.getMonth() + 1}/${t.getDate()}(${WD[t.getDay()]})`) + ' ' + hm(t);
+}
+function renderNextRun() {
+  const t = nextRun(); if (!t || !$('st-nextbig')) return;
+  const mins = Math.round((t - new Date()) / 60000);
+  $('st-nextbig').innerHTML = nextRunLabel().replace(/ (\d\d:\d\d)$/, ' <span style="color:var(--emerald)">$1</span>');
+  $('st-nextcap').textContent = (mins < 60 ? `${mins}분 후` : mins < 1440 ? `${Math.floor(mins / 60)}시간 ${mins % 60}분 후` : '') + (mins < 1440 ? ' · ' : '') + '평일 08:30 · 16:10 (KST) 자동 발송';
+}
+function stockCalc(s) {
+  const q = num(s.qty), avg = num(s.avg), cur = num(s.cur);
+  const cost = q && avg ? q * avg : null, val = q && cur ? q * cur : null;
+  return { q, avg, cur, cost, val, pl: cost != null && val != null ? val - cost : null, plp: pct(cur, avg),
+    toTarget: pct(num(s.target), cur), toStop: pct(num(s.stop), cur) };
+}
+let stFilter = '전체';
 function renderStocks() {
-  $('stock-list').innerHTML = stocks.length ? stocks.map((s, i) =>
-    `<div class="li"><span class="av">${esc(s.name[0])}</span><span class="body"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span></span>
-     <span class="end"><span class="tag t-em">브리핑 중</span><button class="del" onclick="delStock(${i})" aria-label="삭제">×</button></span></div>`
-  ).join('') : '<div class="empty">관심 종목을 추가하세요</div>';
-  $('st-count').innerHTML = stocks.length + '<small>종목 브리핑 중</small>';
-  $('st-cnt2').textContent = stocks.length + '개';
+  seg('st-seg', ['전체', '메인', '연계', '관심', '보유'].map(x => [x, x]), stFilter, v => { stFilter = v; renderStocks(); });
+  const list = stocks.map((s, i) => ({ s, i, c: stockCalc(s) })).filter(({ s, c }) => stFilter === '전체' || (stFilter === '보유' ? c.q : s.grp === stFilter));
+  const GT = { '메인': 't-em', '연계': 't-blue', '관심': 't-gr' };
+  $('stock-list').innerHTML = list.length ? list.map(({ s, i, c }) => {
+    const sub = [s.code, s.pipe ? (PIPES[s.pipe].ch === '카카오톡' ? '카톡 브리핑' : '메일 브리핑') : '', c.q ? `${c.q.toLocaleString('ko-KR')}주` : ''].filter(Boolean).join(' · ');
+    const right = c.plp != null && c.q ? `<span class="${pcls(c.plp)}">${fmtPct(c.plp)}</span>` : c.cur ? `<span style="color:var(--tx2)">${won(c.cur)}</span>` : '';
+    const chips = [c.toTarget != null ? `<span class="mini">목표 ${fmtPct(c.toTarget)}</span>` : '', c.toStop != null ? `<span class="mini" style="color:${c.toStop > -5 ? 'var(--red)' : 'var(--tx2)'}">손절 ${fmtPct(c.toStop)}</span>` : ''].join('');
+    return `<div class="li tap" onclick="openStock(${i})"><span class="av">${esc(s.name[0])}</span>
+      <span class="body"><b>${esc(s.name)} <span class="tag ${GT[s.grp] || 't-gr'}" style="vertical-align:1px;margin-left:2px">${esc(s.grp || '관심')}</span></b><span class="code">${esc(sub)}</span>${chips ? `<div style="margin-top:4px">${chips}</div>` : ''}</span>
+      <span class="end">${right}<svg class="i" data-ic="arrow" style="width:15px;height:15px;color:var(--tx3);margin-left:4px"></svg></span></div>`;
+  }).join('') : `<div class="empty">${stFilter === '보유' ? '보유수량을 입력한 종목이 없습니다' : '종목이 없습니다'}</div>`;
+  paintIcons($('stock-list'));
+  const all = stocks.map(stockCalc), held = all.filter(c => c.val != null);
+  const val = held.reduce((a, c) => a + c.val, 0), cost = held.reduce((a, c) => a + (c.cost || 0), 0);
+  $('st-n').textContent = stocks.length;
+  $('st-hold').textContent = held.length ? wonShort(val) : '-';
+  $('st-pl').textContent = held.length && cost ? fmtPct((val / cost - 1) * 100) : '-';
+  $('st-pl').className = held.length && cost ? pcls(val - cost) : '';
+  $('st-cnt2').textContent = stocks.length + '종목';
   $('h-stock').innerHTML = stocks.length + '<small>종목</small>';
-  $('h-stock-sub').textContent = stocks.map(s => s.name).join(' · ') || '종목 없음';
+  $('h-stock-sub').textContent = held.length && cost ? `평가손익 ${fmtPct((val / cost - 1) * 100)} · 다음 ${nextRunLabel()}` : `다음 브리핑 ${nextRunLabel()}`;
   $('st-memo-view').textContent = stockMemo ? '📌 ' + stockMemo : '';
+  renderPipes(); renderNextRun();
 }
 function addStock() {
-  const n = $('st-name').value.trim(); if (!n) return toast('종목명을 입력하세요');
-  stocks.push({ name: n, code: $('st-code').value.trim() || '-' }); store.set('stocks', stocks);
-  $('st-name').value = ''; $('st-code').value = ''; renderStocks(); renderTicker(); toast(n + ' 추가됨');
+  const n = $('st-name').value.trim(), code = $('st-code').value.trim();
+  if (!n) return toast('종목명을 입력하세요');
+  if (code && !/^\d{6}$/.test(code)) return toast('종목코드는 숫자 6자리입니다');
+  if (code && stocks.some(x => x.code === code)) return toast('이미 등록된 종목입니다');
+  stocks.push({ name: n, code: code || '-', grp: $('st-grp').value }); store.set('stocks', stocks);
+  $('st-name').value = ''; $('st-code').value = ''; renderStocks(); renderTicker(); toast(n + ' 추가됨 — 눌러서 상세 입력');
 }
-function delStock(i) { if (!confirm(stocks[i].name + ' 삭제할까요?')) return; stocks.splice(i, 1); store.set('stocks', stocks); renderStocks(); renderTicker(); }
+function openStock(i) {
+  const s = stocks[i], c = stockCalc(s), code = /^\d{6}$/.test(s.code) ? s.code : '';
+  const f = (id, label, v, ph, mode = 'decimal') => `<div><label for="${id}">${label}</label><input id="${id}" inputmode="${mode}" value="${esc(v ?? '')}" placeholder="${ph}" oninput="stockPreview(${i})"></div>`;
+  const q = encodeURIComponent(s.name);
+  openSheet(`<h4>${esc(s.name)} <span class="code">${esc(s.code)}</span></h4>
+    <div class="seg" id="sd-grp"></div>
+    <div class="kv">
+      ${f('sd-qty', '보유수량 (주)', s.qty, '0', 'numeric')}${f('sd-avg', '평균단가 (원)', s.avg, '0')}
+      ${f('sd-cur', '현재가 (원)' + (s.curAt ? ' · ' + s.curAt.slice(5).replace('-', '/') : ''), s.cur, '0')}${f('sd-target', '목표가 (원)', s.target, '0')}
+      ${f('sd-stop', '손절가 (원)', s.stop, '0')}<div><label>브리핑</label><input disabled value="${s.pipe ? PIPES[s.pipe].name + ' · ' + PIPES[s.pipe].ch : '브리핑 대상 아님'}"></div>
+    </div>
+    <div class="f1"><label style="font-size:11.5px;font-weight:700;color:var(--tx3)">투자 포인트 · 메모</label><input id="sd-memo" value="${esc(s.memo || '')}" placeholder="예: EDL 공장 완공(4Q) 확인 후 비중 확대"></div>
+    <div class="calc" id="sd-calc"></div>
+    ${code ? `<div class="links">
+      <a href="https://m.stock.naver.com/domestic/stock/${code}/total" target="_blank" rel="noopener"><i>📈</i>네이버증권</a>
+      <a href="https://finance.naver.com/item/news_notice.naver?code=${code}" target="_blank" rel="noopener"><i>📑</i>공시</a>
+      <a href="https://search.naver.com/search.naver?where=news&sort=1&query=${q}" target="_blank" rel="noopener"><i>📰</i>최신뉴스</a>
+      <a href="https://m.stock.naver.com/domestic/stock/${code}/discussion" target="_blank" rel="noopener"><i>💬</i>토론실</a>
+    </div>` : ''}
+    <div class="f2" style="margin-top:14px"><button class="btn blue" onclick="saveStock(${i})">저장</button><button class="btn ghost" onclick="askStock(${i})">AI에게 묻기</button></div>
+    <button class="btn ghost wide" style="color:var(--red)" onclick="delStock(${i})">종목 삭제</button>`);
+  // 확인 버튼은 시트 하단에 자동 추가됨
+  window._sdGrp = s.grp || '관심';
+  seg('sd-grp', ['메인', '연계', '관심'].map(x => [x, x]), window._sdGrp, v => window._sdGrp = v);
+  stockPreview(i);
+}
+function readStockForm() {
+  const g = id => ($(id).value || '').replace(/,/g, '').trim();
+  return { qty: g('sd-qty'), avg: g('sd-avg'), cur: g('sd-cur'), target: g('sd-target'), stop: g('sd-stop'), memo: $('sd-memo').value.trim() };
+}
+function stockPreview(i) {
+  const c = stockCalc({ ...stocks[i], ...readStockForm() });
+  const cell = (label, v, cls = '') => `<div><b class="${cls}">${v}</b><span>${label}</span></div>`;
+  $('sd-calc').innerHTML = cell('평가금액', c.val != null ? won(c.val) + '원' : '-') + cell('평가손익', c.pl != null ? `${c.pl > 0 ? '+' : ''}${won(c.pl)}원 (${fmtPct(c.plp)})` : '-', pcls(c.pl))
+    + cell('목표가까지', fmtPct(c.toTarget), pcls(c.toTarget)) + cell('손절가까지', fmtPct(c.toStop), c.toStop != null && c.toStop > -5 ? 'up' : '');
+}
+function saveStock(i) {
+  const v = readStockForm(), s = stocks[i];
+  if (v.cur !== (s.cur || '')) v.curAt = today();
+  Object.assign(s, v, { grp: window._sdGrp || s.grp });
+  store.set('stocks', stocks); closeSheet(); renderStocks(); renderTicker(); toast(s.name + ' 저장됨');
+}
+function askStock(i) {
+  const s = stocks[i]; closeSheet(); go('ai');
+  $('chat-input').value = `${s.name}(${s.code}) 오늘 체크포인트와 리스크를 내 보유 현황 기준으로 정리해줘`; $('chat-input').focus();
+}
+function delStock(i) {
+  if (!confirm(stocks[i].name + ' 을(를) 삭제할까요?' + (stocks[i].pipe ? '\n(브리핑 시스템의 발송 대상은 바뀌지 않습니다)' : ''))) return;
+  stocks.splice(i, 1); store.set('stocks', stocks); closeSheet(); renderStocks(); renderTicker();
+}
 function saveStockMemo() { stockMemo = $('st-memo').value.trim(); store.set('stockMemo', stockMemo); $('st-memo').value = ''; renderStocks(); toast('메모 저장됨'); }
+
+/* ── 브리핑 시스템 연동 (GitHub Actions) ── */
+let ghToken = store.get('ghToken', '');
+const ghRuns = store.get('ghRuns', {});
+const wfUrl = p => `https://github.com/${GH_REPO}/actions/workflows/${PIPES[p].wf}`;
+function runText(r) {
+  if (!r) return ['', ghToken ? '실행 기록 불러오는 중…' : '연동하면 마지막 발송 결과가 보입니다'];
+  const t = new Date(r.created_at), when = `${t.getMonth() + 1}/${t.getDate()} ${hm(t)}`;
+  if (r.status !== 'completed') return ['go', `${when} 실행 중…`];
+  const why = { failure: '실패', cancelled: '취소됨', timed_out: '시간 초과', skipped: '건너뜀' }[r.conclusion] || r.conclusion;
+  return r.conclusion === 'success' ? ['ok', `${when} 발송 완료`] : ['ng', `${when} ${why} — 실행 기록에서 원인 확인`];
+}
+function renderPipes() {
+  if (!$('pipe-list')) return;
+  $('gh-state').textContent = ghToken ? 'GitHub 연동됨' : 'GitHub 연동 안 됨';
+  $('pipe-list').innerHTML = Object.values(PIPES).map(p => {
+    const [cls, txt] = runText(ghRuns[p.id]);
+    const names = stocks.filter(s => s.pipe === p.id).map(s => s.name);
+    return `<div class="pc"><div class="pt"><span class="ic">${p.icon}</span><div style="min-width:0"><b>${p.name}</b><span>${esc(names.join(' · ') || p.target)}</span></div></div>
+      <div class="meta"><span class="tag t-em">${p.ch}</span><span class="tag t-gr">평일 08:30 · 16:10</span><span class="tag t-gr">${p.desc}</span></div>
+      <div class="run"><span class="dot ${cls}"></span>${txt}</div>
+      <div class="acts"><button class="btn" onclick="ghRun('${p.id}')">▶ 지금 브리핑</button><a class="btn ghost" style="text-align:center;text-decoration:none" href="${ghRuns[p.id]?.html_url || wfUrl(p.id)}" target="_blank" rel="noopener">실행 기록</a></div></div>`;
+  }).join('');
+}
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com' + path, { ...opts, headers: { Authorization: 'Bearer ' + ghToken, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+async function ghRefresh() {
+  if (!ghToken) return;
+  await Promise.all(Object.values(PIPES).map(async p => {
+    try { const d = await gh(`/repos/${GH_REPO}/actions/workflows/${p.wf}/runs?per_page=1`); ghRuns[p.id] = d.workflow_runs[0] || null; } catch (e) { if (/401|403|404/.test(e.message)) $('gh-state').textContent = '토큰 권한 확인 필요'; }
+  }));
+  store.set('ghRuns', ghRuns); renderPipes();
+}
+async function ghRun(pid) {
+  const p = PIPES[pid], session = new Date().getHours() < 12 ? 'morning' : 'afternoon';
+  if (!ghToken) {
+    if (confirm(`GitHub 연동 전에는 실행 화면을 열어 드립니다.\n화면의 "Run workflow" → ${session} → 초록 "Run workflow"를 누르세요.\n\n(⚙ 연동 설정을 마치면 이 버튼 한 번으로 바로 실행됩니다)`)) window.open(wfUrl(pid), '_blank', 'noopener');
+    return;
+  }
+  if (!confirm(`${p.name}을(를) 지금 실행할까요?\n${session === 'morning' ? '아침' : '오후'} 브리핑이 ${p.ch}(으)로 발송되고 Claude API 요금이 사용됩니다.`)) return;
+  try {
+    await gh(`/repos/${GH_REPO}/actions/workflows/${p.wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { session } }) });
+    ghRuns[pid] = { status: 'queued', created_at: new Date().toISOString(), html_url: wfUrl(pid) }; renderPipes();
+    toast('브리핑 실행 시작 — 2~4분 후 도착');
+    let n = 0; const iv = setInterval(async () => { await ghRefresh(); const r = ghRuns[pid]; if (++n > 40 || (r && r.status === 'completed')) clearInterval(iv); }, 15000);
+  } catch (e) { toast(/403|404/.test(e.message) ? '토큰에 Actions 쓰기 권한이 없습니다' : '실행 실패 — 연동 설정을 확인하세요'); }
+}
+function ghSetup() {
+  openSheet(`<h4>🔗 브리핑 시스템 연동 (GitHub)</h4>
+  <div class="msg2" style="margin-top:0">연동하면 이 화면에서 <b>지금 브리핑</b>을 한 번에 실행하고, <b>마지막 발송 성공/실패</b>를 바로 확인합니다.</div>
+  <ol style="margin-top:12px">
+    <li>github.com → 오른쪽 위 프로필 → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b></li>
+    <li>이름: <b>원프로AI</b>, 만료: <b>1년</b></li>
+    <li>Repository access: <b>Only select repositories → jungang-briefing</b></li>
+    <li>Permissions → Repository permissions → <b>Actions: Read and write</b> (Metadata는 자동 Read)</li>
+    <li><b>Generate token</b> → 표시된 토큰(github_pat_…)을 복사해 아래에 붙여넣기</li>
+  </ol>
+  <div class="f1"><input id="gh-tok" placeholder="github_pat_…" value="${ghToken ? '••••••••(저장됨)' : ''}" onfocus="if(this.value.startsWith('••'))this.value=''"></div>
+  <button class="btn blue wide" onclick="ghSaveToken()">연동 저장</button>
+  <div class="note">토큰은 이 기기에만 저장되고 GitHub로만 전송됩니다. 이 토큰은 jungang-briefing의 실행 권한만 가지며 코드·비밀키(Secrets)는 볼 수 없습니다.</div>
+  ${ghToken ? '<button class="btn ghost wide" onclick="ghToken=\'\';store.set(\'ghToken\',\'\');closeSheet();renderPipes();toast(\'연동 해제됨\')">연동 해제</button>' : ''}`);
+}
+async function ghSaveToken() {
+  const v = $('gh-tok').value.trim(); if (!v || v.startsWith('••')) return closeSheet();
+  ghToken = v; store.set('ghToken', v);
+  try { await gh(`/repos/${GH_REPO}/actions/workflows`); closeSheet(); toast('브리핑 시스템 연동 완료'); ghRefresh(); }
+  catch (e) { toast('토큰 확인 실패 — 저장소 선택과 Actions 권한을 확인하세요'); }
+  renderPipes();
+}
 
 /* ── 차량 ── */
 const VEH = {
@@ -867,7 +1078,8 @@ function buildContext() {
   return `당신은 '원프로'의 개인 AI 비서입니다. 한국어로 간결하고 실용적으로 답하세요.
 [사용자 데이터]
 - 오늘: ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}
-- 관심종목: ${stocks.map(s => `${s.name}(${s.code})`).join(', ') || '없음'}
+- 주식 종목(구분/보유/평단/현재가/목표/손절/메모): ${stocks.map(s => { const c = stockCalc(s); return `${s.name}(${s.code},${s.grp || '관심'}${c.q ? `,${c.q}주 평단${s.avg} 현재가${s.cur || '?'} 손익${fmtPct(c.plp)}` : ''}${s.target ? ',목표' + s.target : ''}${s.stop ? ',손절' + s.stop : ''}${s.memo ? ',메모:' + s.memo : ''})`; }).join('; ') || '없음'}
+- 자동 브리핑: 중앙첨단소재·엔켐 → 네이버 메일, 삼성중공업+조선 4종 → 카카오톡 (평일 08:30·16:10, GitHub Actions + Claude API)
 - 차량: 제네시스 G80 2.5T AWD, 기아 EV6 롱레인지 / 이번 달 차량비 ${won(monthCarCost())}원
 - 차량기록(최근): ${carLogs.slice(-12).map(l => `${l.date} ${VEH[l.veh].name} ${l.type} ${l.cost ? l.cost + '원' : ''} ${l.odo ? l.odo + 'km' : ''} ${l.memo || ''}`).join(' | ') || '없음'}
 - 골프: 핸디캡 ${calcHcp() ?? '미산출'}, ${rounds.length}라운드, 최근: ${rounds.slice(-10).map(r => `${r.date} ${r.course} ${r.score}타`).join(' | ') || '없음'}
@@ -1192,12 +1404,14 @@ paintIcons();
 renderCarForm(); renderAll(); renderGcal(); updateAiSub(); tickClock();
 if (gcalReady() && gTokenValid()) gcalSync().catch(() => {});
 $('sc-phone').checked = !!store.get('phoneDefault', false);
+ghRefresh();
 handleShared();
 setInterval(tickClock, 30000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   tickClock(); renderAll();
   if (gcalReady() && gTokenValid() && Date.now() - new Date(GCAL.synced || 0) > 10 * 60000) gcalSync().catch(() => {});
+  ghRefresh();
 });
 const h0 = location.hash.slice(1); if (h0 && $('sec-' + h0)) go(h0);
 </script>
