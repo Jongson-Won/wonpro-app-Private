@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1526">
+<meta name="description" content="원프로 개인 AI 비서 — 주식·차량·골프·SNS·일정 통합 관리">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="원프로 AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>원프로 AI 플랫폼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#0B1526; --bg2:#0E1B31; --card:#13233D; --card2:#182B4A;
+  --line:rgba(148,178,224,.13); --line2:rgba(148,178,224,.26);
+  --tx:#E8EFFA; --tx2:#9DB2D0; --tx3:#64799A;
+  --blue:#5EA8FF; --emerald:#34D399; --green:#4ADE80; --amber:#F5B14C;
+  --pink:#F472B6; --red:#F87171; --violet:#A78BFA; --cyan:#38BDF8;
+  --ac:var(--blue);
+  --r:18px; --r2:12px;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(900px 480px at 90% -12%,rgba(94,168,255,.11),transparent 60%),
+  radial-gradient(700px 380px at -10% 110%,rgba(52,211,153,.06),transparent 60%);
+  pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 18px 120px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 4px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#2D6BC4,#13284A);display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;box-shadow:0 6px 18px rgba(45,107,196,.35);flex:none}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--tx3);letter-spacing:.3px}
+.hd-r{display:flex;align-items:center;gap:10px}
+.clock{text-align:right}
+.clock .t{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;line-height:1.2}
+.clock .d{font-size:11.5px;color:var(--tx2)}
+.install{display:none;align-items:center;gap:6px;font:700 12px var(--sans);color:#fff;background:linear-gradient(135deg,#3D7EDB,#5EA8FF);border:0;border-radius:99px;padding:8px 13px;cursor:pointer}
+.install.show{display:flex}
+.clock .t,.install{white-space:nowrap}
+@media(max-width:440px){.brand small{display:none}.brand h1{font-size:16px}.install .lbl{display:none}.install{padding:9px;border-radius:50%}.install svg.i{width:17px;height:17px}}
+.install svg.i{width:15px;height:15px}
+
+/* Ticker */
+.ticker{margin:14px 0 20px;border:1px solid var(--line);border-radius:var(--r2);background:rgba(19,35,61,.6);overflow:hidden;position:relative}
+.ticker::before{content:'BRIEFING';position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;padding:0 13px;font-size:9.5px;font-weight:800;letter-spacing:2px;color:var(--blue);background:#0D1A2F;border-right:1px solid var(--line);z-index:2}
+.ticker-track{display:flex;gap:40px;white-space:nowrap;padding:10px 0 10px 104px;animation:tick 34s linear infinite;width:max-content}
+.ticker-track span{font-size:12.5px;color:var(--tx2)}
+.ticker-track b{color:var(--tx);font-weight:600}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* Nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(10,19,35,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 8px max(8px,env(safe-area-inset-bottom))}
+.nav-in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.nav-btn{background:none;border:0;color:var(--tx3);font:600 10.5px var(--sans);cursor:pointer;padding:7px 0 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s,background .15s}
+.nav-btn svg.i{width:22px;height:22px}
+.nav-btn.on{color:var(--c,var(--blue));background:rgba(148,178,224,.08)}
+
+/* Sections */
+section{display:none}
+section.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#sec-stock{--ac:var(--emerald)} #sec-car{--ac:var(--blue)} #sec-golf{--ac:var(--green)}
+#sec-blog{--ac:var(--pink)} #sec-sched{--ac:var(--violet)} #sec-ai{--ac:var(--cyan)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.6px}
+.sec-head h3{font-size:15.5px;font-weight:800;letter-spacing:-.3px}
+.sec-head .sub{font-size:12px;color:var(--tx3)}
+.block{margin-top:22px}
+
+/* Section hero */
+.hero{border-radius:22px;padding:20px;border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--ac) 24%,var(--card)) 0%,var(--card) 62%);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%)}
+.hero .eyebrow{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ac);letter-spacing:.2px}
+.hero .big{font-size:40px;font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:15px;font-weight:700;color:var(--tx2);letter-spacing:-.2px;margin-left:5px}
+.hero .cap{font-size:13px;color:var(--tx2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
+.stat{background:rgba(11,21,38,.45);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:11px;color:var(--tx3);font-weight:600}
+
+/* Cards */
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card-t{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:12px;letter-spacing:-.2px}
+.card-t .cnt{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--tx3)}
+.muted{font-size:12.5px;color:var(--tx3)}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.t-blue{background:rgba(94,168,255,.14);color:var(--blue)}
+.t-em{background:rgba(52,211,153,.13);color:var(--emerald)}
+.t-am{background:rgba(245,177,76,.13);color:var(--amber)}
+.t-pk{background:rgba(244,114,182,.13);color:var(--pink)}
+.t-vl{background:rgba(167,139,250,.14);color:var(--violet)}
+.t-gr{background:rgba(148,178,224,.10);color:var(--tx2)}
+
+/* List items */
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:800;flex:none;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.li .body{flex:1;min-width:0}
+.li .body b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .body span{font-size:12px;color:var(--tx3)}
+.li .end{display:flex;align-items:center;gap:4px;flex:none;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.empty{text-align:center;color:var(--tx3);font-size:13px;padding:26px 0}
+.del{background:none;border:0;color:var(--tx3);cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px}
+.del:hover{color:var(--red);background:rgba(248,113,113,.1)}
+
+/* Forms */
+.btn{font:700 13.5px var(--sans);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;color:#fff;background:var(--ac);transition:filter .15s,transform .1s;white-space:nowrap}
+#sec-home .btn:not(.ghost),.btn.blue{background:linear-gradient(135deg,#3D7EDB,#5EA8FF);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(148,178,224,.10);color:var(--tx2)}
+.btn.sm{padding:7px 13px;font-size:12px;border-radius:10px}
+.btn.wide{width:100%;margin-top:10px}
+.btn:not(.ghost):not(.blue){color:#0B1526}
+input,select{font:500 14px var(--sans);color:var(--tx);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 13px;width:100%;min-height:46px;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364799A' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+input::placeholder{color:var(--tx3)}
+input[type=date],input[type=time]{color-scheme:dark}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.f1{margin-top:8px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;font:700 12.5px var(--sans);color:var(--tx2);background:rgba(148,178,224,.07);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#0B1526}
+.note{font-size:11.5px;color:var(--tx3);margin-top:10px;line-height:1.5}
+
+/* Home */
+.greet{padding:6px 2px 2px}
+.greet h2{font-size:24px;font-weight:900;letter-spacing:-.8px;line-height:1.25}
+.greet p{font-size:13.5px;color:var(--tx2);margin-top:4px}
+.greet p b{color:var(--tx)}
+.bento{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+@media(min-width:720px){.bento{grid-template-columns:repeat(3,1fr);gap:12px}}
+.tile{--ac:var(--c);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;cursor:pointer;text-align:left;font-family:var(--sans);color:var(--tx);display:flex;flex-direction:column;min-height:148px;transition:border-color .2s,transform .15s;position:relative;overflow:hidden}
+.tile::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 55%);pointer-events:none}
+.tile:hover{border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.tile:active{transform:scale(.98)}
+.tile .ti{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.tile .tn{font-size:12.5px;font-weight:700;color:var(--tx2);margin-top:12px}
+.tile .tv{font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .tv small{font-size:12.5px;font-weight:700;color:var(--tx2);margin-left:3px;letter-spacing:-.2px}
+.tile .ts{font-size:11.5px;color:var(--tx3);margin-top:auto;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .arr{position:absolute;top:16px;right:14px;color:var(--tx3)}
+.tile .arr svg.i{width:16px;height:16px}
+
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px 12px 12px;text-decoration:none;color:var(--tx);transition:border-color .2s}
+.app:hover{border-color:var(--line2)}
+.app .ai{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(145deg,#1D3559,#13233D);border:1px solid var(--line2);flex:none}
+.app .body{flex:1;min-width:0}
+.app b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .body>span{font-size:12px;color:var(--tx3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.sns-row{display:flex;gap:8px;flex-wrap:wrap}
+.sns-chip{display:flex;align-items:center;gap:8px;padding:9px 14px 9px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--tx);text-decoration:none}
+.sns-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;flex:none}
+
+/* Stock pipeline */
+.pipe{display:flex;align-items:center;gap:0;margin:4px 0 14px}
+.pipe .st{flex:1;text-align:center}
+.pipe .st i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;background:rgba(52,211,153,.14);color:var(--emerald);font-style:normal;font-size:16px}
+.pipe .st b{display:block;font-size:12.5px}
+.pipe .st span{font-size:11px;color:var(--tx3)}
+.pipe .ln{flex:0 0 18px;height:2px;background:linear-gradient(90deg,var(--emerald),rgba(52,211,153,.2));margin-bottom:34px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--tx3)}
+
+/* Car */
+.veh{border-radius:22px;padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--vc) 22%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--vc) 30%,transparent);position:relative;overflow:hidden}
+.veh .vtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.veh h4{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.veh .vsub{font-size:12px;color:var(--tx2)}
+.veh .vsvg{position:absolute;right:-6px;bottom:-4px;width:150px;opacity:.12;color:var(--vc)}
+.veh .vcost{font-size:30px;font-weight:900;letter-spacing:-1px;margin-top:14px;font-variant-numeric:tabular-nums;position:relative}
+.veh .vcost small{font-size:13px;color:var(--tx2);font-weight:700;margin-left:3px}
+.veh .vmeta{display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--tx2);position:relative}
+.veh .vmeta b{color:var(--tx);font-weight:700}
+
+/* Golf */
+.jp{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--tx);border-radius:18px;padding:14px;background:linear-gradient(120deg,rgba(4,105,74,.45),rgba(19,35,61,.9) 70%);border:1px solid rgba(52,211,153,.28);margin-bottom:12px}
+.jp .jic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(52,211,153,.16);flex:none}
+.jp b{font-size:14.5px}
+.jp .muted{display:block;font-size:12px;color:#9FC9B6}
+.spark{width:100%;height:70px;margin-top:14px;position:relative;z-index:1}
+.score{min-width:46px;text-align:center;padding:5px 0;border-radius:10px;font-weight:900;font-size:15px}
+.s-a{background:rgba(52,211,153,.15);color:var(--emerald)}
+.s-b{background:rgba(94,168,255,.15);color:var(--blue)}
+.s-c{background:rgba(245,177,76,.15);color:var(--amber)}
+
+/* SNS */
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ch{border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;position:relative}
+.ch .top{display:flex;align-items:center;gap:9px;padding-right:22px;min-width:0}
+.ch .top .sns-ic{width:32px;height:32px;border-radius:10px;font-size:12px}
+.ch b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .acts{display:flex;gap:6px}
+.ch .acts a,.ch .acts button{flex:1;text-align:center;font:700 12px var(--sans);padding:7px 0;border-radius:9px;text-decoration:none;border:0;cursor:pointer}
+.ch .open{background:rgba(94,168,255,.14);color:var(--blue)}
+.ch .unset{background:rgba(245,177,76,.12);color:var(--amber)}
+.ch .edit{background:rgba(148,178,224,.08);color:var(--tx2)}
+.ch .x{position:absolute;top:8px;right:6px}
+
+/* Schedule timeline */
+.tl-date{font-size:12px;font-weight:800;color:var(--tx2);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.tl-date:first-child{margin-top:0}
+.tl-date .dd{color:var(--violet)}
+.tl-date.today .dd{color:var(--amber)}
+.ev{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px;border-left:3px solid var(--evc,var(--violet))}
+.ev .tm{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--tx2);min-width:42px}
+.ev .body{flex:1;min-width:0}
+.ev b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.past{opacity:.42}
+
+/* Chat */
+.chat-box{display:flex;flex-direction:column;height:calc(100dvh - 300px);min-height:380px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.chat-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:11px 14px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,#2C5FA8,#3D7EDB);border-bottom-right-radius:5px}
+.msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.think{color:var(--tx3)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;background:var(--bg2);border-top:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:700 12px var(--sans);color:var(--tx2);background:rgba(148,178,224,.07);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
+.chat-in{display:flex;gap:8px;padding:10px 12px 12px;background:var(--bg2)}
+.chat-in .btn{background:linear-gradient(135deg,#0EA5E9,#38BDF8);color:#04202E}
+
+/* Toast */
+.gcal{display:flex;flex-direction:column;gap:10px;border-color:rgba(66,133,244,.35);background:linear-gradient(140deg,rgba(66,133,244,.16),var(--card) 60%)}
+.gcal .card-t{margin-bottom:0}
+.gbadge{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;color:#4285F4;font-weight:900;font-size:14px;flex:none}
+.gbadge.sm{width:18px;height:18px;border-radius:5px;font-size:10.5px;display:inline-grid;vertical-align:-3px;margin-right:4px}
+.gbtns{display:flex;gap:8px}.gbtns .btn{flex:1}
+.gtog{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--tx2);margin-top:10px;cursor:pointer}
+.gtog input{width:20px;height:20px;min-height:0;accent-color:#4285F4;-webkit-appearance:auto;appearance:auto}
+.ev a.glink{color:inherit;text-decoration:none}
+.phone{display:flex;flex-direction:column;gap:10px;margin-top:12px;border-color:rgba(20,40,160,.45);background:linear-gradient(140deg,rgba(23,63,214,.2),var(--card) 60%)}
+.phone .card-t{margin-bottom:0}
+.pbadge{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(140deg,#1F4FE0,#1428A0);color:#fff;font-size:14px;flex:none}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtns .btn{background:rgba(148,178,224,.10);color:var(--tx);font-size:12.5px;padding:11px 8px}
+.pbtns .btn.pri{background:linear-gradient(135deg,#1F4FE0,#3D7EDB);color:#fff}
+#sec-sched .pbtns .btn{color:var(--tx)}#sec-sched .pbtns .btn.pri{color:#fff}
+.gtog[hidden]{display:none}
+.ev .ph{background:none;border:0;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;color:var(--tx3)}
+.ev .ph:hover{background:rgba(94,168,255,.12)}
+#sheet{position:fixed;inset:0;z-index:120;background:rgba(3,8,18,.6);display:none;align-items:flex-end;justify-content:center}
+#sheet.show{display:flex}
+#sheet .in{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line2);border-radius:22px 22px 0 0;padding:22px 20px max(20px,env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+#sheet h4{font-size:17px;font-weight:800;margin-bottom:12px}
+#sheet ol,#sheet ul{padding-left:20px;font-size:13.5px;color:var(--tx2);line-height:1.75}
+#sheet ol b,#sheet ul b{color:var(--tx)}
+#sheet .ck{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+#sheet .ok{color:var(--emerald);font-weight:700}#sheet .ng{color:var(--red);font-weight:700}
+#sheet .msg2{margin-top:14px;padding:13px;border-radius:14px;background:var(--bg2);font-size:13.5px;line-height:1.65;color:var(--tx)}
+#sheet code{font-size:12px;background:var(--bg2);padding:2px 6px;border-radius:6px;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#E8EFFA;color:#0B1526;font-weight:700;font-size:13px;padding:11px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:380px){.hero .big{font-size:34px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:15px}.clock .d{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">W</div>
+      <div><h1>원프로 AI 플랫폼</h1><small>PERSONAL COMMAND CENTER</small></div>
+    </div>
+    <div class="hd-r">
+      <button class="install" id="installBtn" onclick="installApp()"><svg class="i" data-ic="download"></svg><span class="lbl">앱 설치</span></button>
+      <div class="clock"><div class="t" id="clock">--:--</div><div class="d" id="date"></div></div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+  <!-- ═══ 홈 ═══ -->
+  <section id="sec-home" class="on">
+    <div class="greet">
+      <h2 id="greet">안녕하세요, 원프로님</h2>
+      <p id="greet-sub"></p>
+    </div>
+    <div class="bento">
+      <button class="tile" style="--c:var(--emerald)" onclick="go('stock')"><span class="ti"><svg class="i" data-ic="stock"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">주식 브리핑</span><span class="tv" id="h-stock">0<small>종목</small></span><span class="ts" id="h-stock-sub">-</span></button>
+      <button class="tile" style="--c:var(--blue)" onclick="go('car')"><span class="ti"><svg class="i" data-ic="car"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">이번 달 차량비</span><span class="tv" id="h-car">0<small>원</small></span><span class="ts">G80 · EV6</span></button>
+      <button class="tile" style="--c:var(--green)" onclick="go('golf')"><span class="ti"><svg class="i" data-ic="golf"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">골프 핸디캡</span><span class="tv" id="h-golf">-</span><span class="ts" id="h-golf-sub">라운드 기록 없음</span></button>
+      <button class="tile" style="--c:var(--violet)" onclick="go('sched')"><span class="ti"><svg class="i" data-ic="cal"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">다가오는 일정</span><span class="tv" id="h-sched">0<small>건</small></span><span class="ts" id="h-sched-sub">등록된 일정 없음</span></button>
+      <button class="tile" style="--c:var(--pink)" onclick="go('blog')"><span class="ti"><svg class="i" data-ic="sns"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">블로그 · SNS</span><span class="tv" id="h-sns">0<small>채널</small></span><span class="ts" id="h-sns-sub">-</span></button>
+      <button class="tile" style="--c:var(--cyan)" onclick="go('ai')"><span class="ti"><svg class="i" data-ic="ai"></svg></span><span class="arr"><svg class="i" data-ic="arrow"></svg></span><span class="tn">AI 비서</span><span class="tv" style="font-size:19px;margin-top:6px">무엇이든<br>물어보세요</span><span class="ts" id="h-ai-sub">내 데이터 기반 답변</span></button>
+    </div>
+
+    <div class="block">
+      <div class="sec-head"><h3>내 앱</h3><button class="btn sm ghost" onclick="addApp()">+ 앱 추가</button></div>
+      <div class="apps" id="app-list"></div>
+    </div>
+    <div class="block">
+      <div class="sec-head"><h3>SNS 바로가기</h3><button class="btn sm ghost" onclick="go('blog')">관리</button></div>
+      <div class="sns-row" id="home-links"></div>
+    </div>
+  </section>
+
+  <!-- ═══ 주식 ═══ -->
+  <section id="sec-stock">
+    <div class="sec-head"><h2>주식 브리핑</h2><span class="sub">AI 투자 브리핑</span></div>
+    <div class="hero">
+      <div class="eyebrow"><svg class="i" data-ic="stock" style="width:15px;height:15px"></svg>관심 종목</div>
+      <div class="big" id="st-count">0<small>종목 브리핑 중</small></div>
+      <div class="cap">매일 아침 Claude가 분석해 메일·카카오톡으로 보냅니다</div>
+      <div class="stats">
+        <div class="stat"><b>07:30</b><span>발송 시각</span></div>
+        <div class="stat"><b>2채널</b><span>메일·카톡</span></div>
+        <div class="stat"><b id="st-next">-</b><span>다음 발송</span></div>
+      </div>
+    </div>
+    <div class="grid g2 block">
+      <div class="card">
+        <div class="card-t">관심 종목<span class="cnt" id="st-cnt2"></span></div>
+        <div id="stock-list"></div>
+        <div class="f2" style="grid-template-columns:1.6fr 1fr">
+          <input id="st-name" placeholder="종목명">
+          <input id="st-code" placeholder="종목코드" inputmode="numeric">
+        </div>
+        <button class="btn wide" onclick="addStock()">종목 추가</button>
+      </div>
+      <div class="card">
+        <div class="card-t">브리핑 파이프라인</div>
+        <div class="pipe">
+          <div class="st"><i>⚙</i><b>수집</b><span>GitHub Actions</span></div><div class="ln"></div>
+          <div class="st"><i>✦</i><b>분석</b><span>Claude API</span></div><div class="ln"></div>
+          <div class="st"><i>✉</i><b>발송</b><span>메일·카톡</span></div>
+        </div>
+        <div class="f1"><input id="st-memo" placeholder="시스템 메모 (예: 카카오 토큰 갱신일)"></div>
+        <button class="btn ghost wide" onclick="saveStockMemo()">메모 저장</button>
+        <div class="note" id="st-memo-view"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 차량 ═══ -->
+  <section id="sec-car">
+    <div class="sec-head"><h2>차량 관리</h2><span class="sub">주유 · 충전 · 정비</span></div>
+    <div class="grid g2" id="car-cards"></div>
+    <div class="grid g2 block">
+      <div class="card">
+        <div class="card-t">기록 추가</div>
+        <div class="seg" id="c-veh-seg"></div>
+        <div class="seg" id="c-type-seg" style="margin-top:6px"></div>
+        <div class="f2">
+          <input id="c-cost" type="number" inputmode="numeric" placeholder="비용 (원)">
+          <input id="c-odo" type="number" inputmode="numeric" placeholder="주행거리 (km)">
+        </div>
+        <div class="f2">
+          <input id="c-date" type="date">
+          <input id="c-memo" placeholder="메모">
+        </div>
+        <button class="btn wide" onclick="addCarLog()">기록 저장</button>
+      </div>
+      <div class="card">
+        <div class="card-t">최근 기록<span class="cnt" id="car-cnt"></span></div>
+        <div id="car-logs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 골프 ═══ -->
+  <section id="sec-golf">
+    <div class="sec-head"><h2>골프</h2><span class="sub">WHS 핸디캡</span></div>
+    <a class="jp" href="https://claude.ai/code/artifact/c0d078d9-2ced-41af-b34e-74a27cc29ab7" target="_blank" rel="noopener">
+      <span class="jic">⛳</span>
+      <span style="flex:1;min-width:0"><b>18홀 골프 일본어</b><span class="muted">일본 골프여행 준비 · 표현 카드 · 현장 회화</span></span>
+      <span class="tag t-em">열기</span>
+    </a>
+    <div class="hero">
+      <div class="eyebrow"><svg class="i" data-ic="golf" style="width:15px;height:15px"></svg>핸디캡 인덱스</div>
+      <div class="big" id="g-hcp">-</div>
+      <div class="cap" id="g-cap">라운드를 기록하면 자동 계산됩니다</div>
+      <svg class="spark" id="g-spark" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
+      <div class="stats">
+        <div class="stat"><b id="g-best">-</b><span>베스트</span></div>
+        <div class="stat"><b id="g-avg">-</b><span>평균</span></div>
+        <div class="stat"><b id="g-last">-</b><span>최근</span></div>
+      </div>
+    </div>
+    <div class="grid g2 block">
+      <div class="card">
+        <div class="card-t">라운드 추가</div>
+        <div class="f2">
+          <input id="gf-date" type="date">
+          <input id="gf-score" type="number" inputmode="numeric" placeholder="스코어">
+        </div>
+        <div class="f1"><input id="gf-course" placeholder="골프장 (예: 남부CC)"></div>
+        <div class="f2">
+          <input id="gf-cr" type="number" step="0.1" inputmode="decimal" placeholder="코스레이팅 72.0">
+          <input id="gf-slope" type="number" inputmode="numeric" placeholder="슬로프 113">
+        </div>
+        <button class="btn wide" onclick="addRound()">라운드 저장</button>
+        <div class="note">코스레이팅·슬로프를 비우면 72.0 / 113 기준으로 계산합니다.</div>
+      </div>
+      <div class="card">
+        <div class="card-t">라운드 기록<span class="cnt" id="g-cnt"></span></div>
+        <div id="golf-logs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SNS·블로그 ═══ -->
+  <section id="sec-blog">
+    <div class="sec-head"><h2>블로그 · SNS</h2><span class="sub">채널 허브</span></div>
+    <div class="chs" id="sns-list"></div>
+    <div class="grid g2 block">
+      <div class="card">
+        <div class="card-t">채널 추가</div>
+        <div class="f2" style="grid-template-columns:1fr 1.6fr">
+          <input id="sn-name" placeholder="채널명">
+          <input id="sn-url" type="url" placeholder="https://...">
+        </div>
+        <button class="btn wide" onclick="addSns()">채널 추가</button>
+        <div class="note">URL을 등록한 채널은 홈 화면 바로가기에 표시됩니다.</div>
+      </div>
+      <div class="card">
+        <div class="card-t">콘텐츠 아이디어<span class="cnt" id="idea-cnt"></span></div>
+        <div class="seg" id="idea-seg"></div>
+        <div class="f1" style="display:flex;gap:8px"><input id="idea-in" placeholder="아이디어 메모" onkeydown="if(event.key==='Enter')addIdea()"><button class="btn" onclick="addIdea()">추가</button></div>
+        <div id="idea-list" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 일정 ═══ -->
+  <section id="sec-sched">
+    <div class="sec-head"><h2>일정</h2><span class="sub">D-Day 자동 계산</span></div>
+    <div class="hero">
+      <div class="eyebrow"><svg class="i" data-ic="cal" style="width:15px;height:15px"></svg>다음 일정</div>
+      <div class="big" id="sc-dd">-</div>
+      <div class="cap" id="sc-next">등록된 일정이 없습니다</div>
+      <div class="stats">
+        <div class="stat"><b id="sc-today">0</b><span>오늘</span></div>
+        <div class="stat"><b id="sc-week">0</b><span>7일 이내</span></div>
+        <div class="stat"><b id="sc-all">0</b><span>예정 전체</span></div>
+      </div>
+    </div>
+    <div class="card gcal block" id="gcal-card">
+      <div class="card-t"><span class="gbadge">G</span>Google 캘린더<span class="cnt" id="gcal-status">연결 안 됨</span></div>
+      <div class="muted" id="gcal-desc">구글 캘린더 일정을 타임라인에 함께 보여주고, 여기서 추가한 일정을 구글 캘린더에도 저장합니다.</div>
+      <div class="gbtns"><button class="btn blue" id="gcal-btn" onclick="gcalMain()">연결하기</button><button class="btn ghost" id="gcal-set" onclick="gcalSetup()">설정 방법</button></div>
+    </div>
+    <div class="card phone">
+      <div class="card-t"><span class="pbadge">📱</span>삼성 캘린더 · 휴대폰 캘린더<span class="cnt" id="ph-status"></span></div>
+      <div class="muted">휴대폰 캘린더와 일정을 주고받습니다. 삼성 캘린더에 구글 계정을 연결해 두면 위 구글 연동으로 자동으로 함께 보입니다.</div>
+      <div class="pbtns">
+        <button class="btn pri" onclick="$('ics-file').click()">휴대폰 일정 가져오기</button>
+        <button class="btn" onclick="exportAll()">앱 일정 내보내기</button>
+        <button class="btn" onclick="samsungGuide()" style="grid-column:1/-1">삼성 캘린더 연동 방법</button>
+      </div>
+      <input type="file" id="ics-file" accept=".ics,.vcs,text/calendar,text/x-vcalendar" multiple hidden onchange="importIcsFiles(this.files);this.value=''">
+    </div>
+    <div class="grid g2 block">
+      <div class="card">
+        <div class="card-t">일정 추가</div>
+        <div class="seg" id="sc-cat-seg"></div>
+        <div class="f2">
+          <input id="sc-date" type="date">
+          <input id="sc-time" type="time">
+        </div>
+        <div class="f1"><input id="sc-title" placeholder="일정 내용 (예: 남부CC 티오프)" onkeydown="if(event.key==='Enter')addSched()"></div>
+        <label class="gtog" id="gcal-tog" hidden><input type="checkbox" id="sc-gcal" checked><span class="gbadge sm">G</span>Google 캘린더에 저장</label>
+        <label class="gtog"><input type="checkbox" id="sc-phone" onchange="store.set('phoneDefault',this.checked)"><span class="pbadge" style="width:18px;height:18px;border-radius:5px;font-size:10px">📱</span>휴대폰(삼성) 캘린더에도 추가</label>
+        <button class="btn wide" onclick="addSched()">일정 저장</button>
+      </div>
+      <div class="card">
+        <div class="card-t">타임라인<button class="btn sm ghost" style="margin-left:auto" id="sc-past-btn" onclick="togglePast()">지난 일정 보기</button></div>
+        <div id="sched-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ AI 비서 ═══ -->
+  <section id="sec-ai">
+    <div class="sec-head"><h2>AI 비서</h2><button class="btn sm ghost" onclick="setApiKey()">⚙ API 키</button></div>
+    <div class="chat-box">
+      <div class="chat-log" id="chat-log">
+        <div class="msg a">안녕하세요, 원프로님. 등록하신 주식·차량·골프·SNS·일정 데이터를 바탕으로 도와드릴게요.</div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="quick('오늘 일정과 이번 주 할 일 브리핑해줘')">오늘 브리핑</button>
+        <button class="chip" onclick="quick('이번 달 차량 지출 요약해줘')">차량 지출</button>
+        <button class="chip" onclick="quick('내 골프 기록 분석하고 개선점 알려줘')">골프 분석</button>
+        <button class="chip" onclick="quick('블로그 콘텐츠 아이디어 5개 제안해줘')">블로그 아이디어</button>
+        <button class="chip" onclick="quick('관심종목 체크포인트 알려줘')">주식 체크</button>
+      </div>
+      <div class="chat-in">
+        <input id="chat-input" placeholder="메시지 입력" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing)sendChat()">
+        <button class="btn" onclick="sendChat()">전송</button>
+      </div>
+    </div>
+  </section>
+
+  <nav aria-label="메인 메뉴"><div class="nav-in">
+    <button class="nav-btn on" data-s="home" style="--c:var(--blue)" onclick="go('home')"><svg class="i" data-ic="home"></svg>홈</button>
+    <button class="nav-btn" data-s="stock" style="--c:var(--emerald)" onclick="go('stock')"><svg class="i" data-ic="stock"></svg>주식</button>
+    <button class="nav-btn" data-s="car" style="--c:var(--blue)" onclick="go('car')"><svg class="i" data-ic="car"></svg>차량</button>
+    <button class="nav-btn" data-s="golf" style="--c:var(--green)" onclick="go('golf')"><svg class="i" data-ic="golf"></svg>골프</button>
+    <button class="nav-btn" data-s="blog" style="--c:var(--pink)" onclick="go('blog')"><svg class="i" data-ic="sns"></svg>SNS</button>
+    <button class="nav-btn" data-s="sched" style="--c:var(--violet)" onclick="go('sched')"><svg class="i" data-ic="cal"></svg>일정</button>
+    <button class="nav-btn" data-s="ai" style="--c:var(--cyan)" onclick="go('ai')"><svg class="i" data-ic="ai"></svg>AI비서</button>
+  </div></nav>
+</div>
+<div id="toast" role="status"></div>
+<div id="sheet" onclick="if(event.target===this)closeSheet()"><div class="in" id="sheet-in"></div></div>
+<script>
+/* ── 아이콘 ── */
+const IC = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  stock:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  car:'<path d="M5 11l1.8-4.5A2 2 0 0 1 8.7 5h6.6a2 2 0 0 1 1.9 1.5L19 11M3 11h18v5a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  golf:'<path d="M12 18V3l7 3.5-7 3.5"/><ellipse cx="12" cy="19" rx="6" ry="2"/>',
+  sns:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
+};
+function paintIcons(root = document) { root.querySelectorAll('svg[data-ic]').forEach(s => { s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = IC[s.dataset.ic] || ''; }); }
+
+/* ── 저장소 (기존 데이터 키 그대로 유지) ── */
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('wp_' + k); return v ? JSON.parse(v) : (mem[k] ?? d); } catch (e) { return mem[k] ?? d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem('wp_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => Number(n || 0).toLocaleString('ko-KR');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => ymd();
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1800); }
+function seg(id, items, cur, onPick) {
+  const el = $(id);
+  el.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${esc(v)}" class="${v === cur ? 'on' : ''}">${esc(label)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(b.dataset.v); };
+}
+
+/* ── 데이터 ── */
+let stocks = store.get('stocks', [
+  { name: '중원첨단소재', code: '000000' },
+  { name: '삼성중공업', code: '010140' }
+]);
+let carLogs = store.get('carLogs', []);
+let rounds = store.get('rounds', []);
+let snsLinks = store.get('sns', [
+  { name: 'Every One Blog', url: 'https://', c: '#F5B14C', k: 'B' },
+  { name: 'Instagram', url: 'https://instagram.com/', c: '#E1306C', k: 'IG' },
+  { name: 'Facebook', url: 'https://facebook.com/', c: '#1877F2', k: 'f' },
+  { name: 'TikTok', url: 'https://tiktok.com/@', c: '#25F4EE', k: 'T' },
+  { name: 'Threads', url: 'https://threads.net/@', c: '#8B8B8B', k: '@' }
+]);
+let ideas = store.get('ideas', []).map(x => typeof x === 'string' ? { t: x, cat: '기타' } : x);
+let scheds = store.get('scheds', []);
+const DEFAULT_APPS = [
+  { id: 'jp-golf', icon: '⛳', name: '18홀 골프 일본어', desc: '일본 골프여행 18주 일본어 학습', url: 'https://claude.ai/code/artifact/c0d078d9-2ced-41af-b34e-74a27cc29ab7' },
+  { id: 'gcal', icon: '📅', name: 'Google 캘린더', desc: 'calendar.google.com', url: 'https://calendar.google.com' },
+  { id: 'carmaster', icon: '🚗', name: 'CarMaster Pro', desc: 'G80 · EV6 차량 관리', url: 'https://enchanting-hotteok-b471fb.netlify.app' }
+];
+let apps = store.get('apps', DEFAULT_APPS.slice());
+const removedApps = store.get('removedApps', []);
+DEFAULT_APPS.slice().reverse().forEach(d => { if (!apps.some(a => a.id === d.id) && !removedApps.includes(d.id)) apps.unshift(d); });
+let stockMemo = store.get('stockMemo', '');
+let apiKey = store.get('apiKey', '');
+let chatHistory = [];
+
+/* ── 시계 · 인사 · 티커 ── */
+function tickClock() {
+  const n = new Date();
+  $('clock').textContent = n.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  $('date').textContent = n.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+  const h = n.getHours();
+  $('greet').textContent = (h < 6 ? '늦은 밤이네요' : h < 12 ? '좋은 아침입니다' : h < 18 ? '좋은 오후입니다' : '좋은 저녁입니다') + ', 원프로님';
+  const next = new Date(n); next.setHours(7, 30, 0, 0); if (n > next) next.setDate(next.getDate() + 1);
+  $('st-next').textContent = next.getDate() === n.getDate() ? '오늘' : '내일';
+}
+const evKey = s => s.date + (s.time || '00:00');
+function allEvents() {
+  return [...scheds.map((s, i) => ({ ...s, i, src: 'l' })), ...GCAL.events.map(e => ({ ...e, cat: 'Google', src: 'g' }))].sort((a, b) => evKey(a).localeCompare(evKey(b)));
+}
+function nextSched() { const t = today(); return allEvents().filter(s => s.date >= t)[0]; }
+function renderTicker() {
+  const up = nextSched(), last = rounds[rounds.length - 1];
+  const items = [
+    `관심종목 <b>${esc(stocks.map(s => s.name).join(' · ') || '없음')}</b>`,
+    up ? `다음 일정 <b>${dday(up.date)} ${esc(up.title)}</b>` : `일정을 등록해 보세요`,
+    `이번 달 차량비 <b>${won(monthCarCost())}원</b>`,
+    last ? `핸디캡 <b>${calcHcp()}</b> · 최근 ${esc(last.course)} <b>${last.score}타</b>` : `골프 라운드를 기록해 보세요`,
+    `브리핑 <b>매일 07:30</b> 메일 · 카카오톡 발송`
+  ].map(t => `<span>${t}</span>`).join('');
+  $('ticker').innerHTML = items + items;
+  $('greet-sub').innerHTML = up ? `다음 일정은 <b>${dday(up.date)} · ${esc(up.title)}</b> 입니다` : `오늘도 좋은 하루 보내세요`;
+}
+function renderAll() { renderStocks(); renderCars(); renderGolf(); renderSns(); renderIdeas(); renderSched(); renderApps(); renderTicker(); }
+
+/* ── 네비게이션 ── */
+function go(s) {
+  document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 'sec-' + s));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  window.scrollTo({ top: 0 });
+  try { history.replaceState(null, '', '#' + s); } catch (e) {}
+}
+
+/* ── 주식 ── */
+function renderStocks() {
+  $('stock-list').innerHTML = stocks.length ? stocks.map((s, i) =>
+    `<div class="li"><span class="av">${esc(s.name[0])}</span><span class="body"><b>${esc(s.name)}</b><span class="code">${esc(s.code)}</span></span>
+     <span class="end"><span class="tag t-em">브리핑 중</span><button class="del" onclick="delStock(${i})" aria-label="삭제">×</button></span></div>`
+  ).join('') : '<div class="empty">관심 종목을 추가하세요</div>';
+  $('st-count').innerHTML = stocks.length + '<small>종목 브리핑 중</small>';
+  $('st-cnt2').textContent = stocks.length + '개';
+  $('h-stock').innerHTML = stocks.length + '<small>종목</small>';
+  $('h-stock-sub').textContent = stocks.map(s => s.name).join(' · ') || '종목 없음';
+  $('st-memo-view').textContent = stockMemo ? '📌 ' + stockMemo : '';
+}
+function addStock() {
+  const n = $('st-name').value.trim(); if (!n) return toast('종목명을 입력하세요');
+  stocks.push({ name: n, code: $('st-code').value.trim() || '-' }); store.set('stocks', stocks);
+  $('st-name').value = ''; $('st-code').value = ''; renderStocks(); renderTicker(); toast(n + ' 추가됨');
+}
+function delStock(i) { if (!confirm(stocks[i].name + ' 삭제할까요?')) return; stocks.splice(i, 1); store.set('stocks', stocks); renderStocks(); renderTicker(); }
+function saveStockMemo() { stockMemo = $('st-memo').value.trim(); store.set('stockMemo', stockMemo); $('st-memo').value = ''; renderStocks(); toast('메모 저장됨'); }
+
+/* ── 차량 ── */
+const VEH = {
+  g80: { name: '제네시스 G80', sub: '2.5T AWD · 가솔린', vc: 'var(--blue)', types: ['주유', '정비', '세차'] },
+  ev6: { name: '기아 EV6', sub: '롱레인지 · 전기', vc: 'var(--emerald)', types: ['충전', '정비', '세차'] }
+};
+const TYPE_IC = { '주유': '⛽', '충전': '⚡', '정비': '🔧', '세차': '🫧' };
+const CAR_SVG = '<svg class="vsvg" viewBox="0 0 120 50" fill="currentColor"><path d="M10 36c0-6 3-9 9-10l14-12c3-2 6-3 10-3h30c4 0 7 1 10 4l11 11c9 1 16 4 16 10v4c0 2-1 3-3 3h-6a10 10 0 0 0-20 0H45a10 10 0 0 0-20 0h-12c-2 0-3-1-3-3z"/><circle cx="35" cy="43" r="7"/><circle cx="91" cy="43" r="7"/></svg>';
+let curVeh = 'g80', curType = '주유';
+function monthCarCost(veh) { const m = today().slice(0, 7); return carLogs.filter(l => l.date.startsWith(m) && (!veh || l.veh === veh)).reduce((a, b) => a + (+b.cost || 0), 0); }
+function renderCarForm() {
+  seg('c-veh-seg', Object.entries(VEH).map(([k, v]) => [k, v.name]), curVeh, v => { curVeh = v; curType = VEH[v].types[0]; renderCarForm(); });
+  seg('c-type-seg', VEH[curVeh].types.map(t => [t, TYPE_IC[t] + ' ' + t]), curType, v => curType = v);
+}
+function renderCars() {
+  $('car-cards').innerHTML = Object.entries(VEH).map(([k, v]) => {
+    const logs = carLogs.filter(l => l.veh === k);
+    const odo = logs.filter(l => l.odo).sort((a, b) => a.date.localeCompare(b.date)).slice(-1)[0]?.odo;
+    const last = [...logs].sort((a, b) => a.date.localeCompare(b.date)).slice(-1)[0];
+    return `<div class="veh" style="--vc:${v.vc}">${CAR_SVG}
+      <div class="vtop"><div><h4>${v.name}</h4><div class="vsub">${v.sub}</div></div><span class="tag t-gr">이번 달</span></div>
+      <div class="vcost">${won(monthCarCost(k))}<small>원</small></div>
+      <div class="vmeta"><span>주행 <b>${odo ? won(odo) + 'km' : '-'}</b></span><span>최근 <b>${last ? last.type + ' ' + last.date.slice(5).replace('-', '/') : '-'}</b></span></div></div>`;
+  }).join('');
+  const sorted = carLogs.map((l, i) => ({ ...l, i })).sort((a, b) => b.date.localeCompare(a.date));
+  $('car-cnt').textContent = carLogs.length + '건';
+  $('car-logs').innerHTML = sorted.length ? sorted.slice(0, 12).map(l =>
+    `<div class="li" style="--ac:${VEH[l.veh].vc}"><span class="av">${TYPE_IC[l.type] || '•'}</span>
+     <span class="body"><b>${VEH[l.veh].name.split(' ')[1]} ${esc(l.type)}${l.memo ? ' · ' + esc(l.memo) : ''}</b><span>${l.date.replace(/-/g, '.')}${l.odo ? ' · ' + won(l.odo) + 'km' : ''}</span></span>
+     <span class="end">${l.cost ? won(l.cost) + '원' : '-'}<button class="del" onclick="delCarLog(${l.i})" aria-label="삭제">×</button></span></div>`
+  ).join('') : '<div class="empty">첫 기록을 추가해 보세요</div>';
+  $('h-car').innerHTML = won(monthCarCost()) + '<small>원</small>';
+}
+function addCarLog() {
+  const cost = $('c-cost').value, odo = $('c-odo').value;
+  if (!cost && !odo && !$('c-memo').value.trim()) return toast('비용이나 주행거리를 입력하세요');
+  carLogs.push({ veh: curVeh, type: curType, cost, odo, memo: $('c-memo').value.trim(), date: $('c-date').value || today() });
+  store.set('carLogs', carLogs);
+  ['c-cost', 'c-odo', 'c-memo'].forEach(id => $(id).value = '');
+  renderCars(); renderTicker(); toast('기록 저장됨');
+}
+function delCarLog(i) { if (!confirm('이 기록을 삭제할까요?')) return; carLogs.splice(i, 1); store.set('carLogs', carLogs); renderCars(); renderTicker(); }
+
+/* ── 골프 (WHS 약식) ── */
+function calcHcp() {
+  if (!rounds.length) return null;
+  const recent = rounds.slice(-20);
+  const diffs = recent.map(r => (+r.score - (+r.cr || 72)) * 113 / (+r.slope || 113)).sort((a, b) => a - b);
+  const n = diffs.length, use = n >= 20 ? 8 : n >= 15 ? 6 : n >= 10 ? 4 : n >= 6 ? 2 : 1;
+  return Math.round(diffs.slice(0, use).reduce((a, b) => a + b, 0) / use * 10) / 10;
+}
+const scoreCls = s => +s <= 80 ? 's-a' : +s <= 90 ? 's-b' : 's-c';
+function renderGolf() {
+  const hcp = calcHcp();
+  $('g-hcp').textContent = hcp ?? '-';
+  $('h-golf').textContent = hcp ?? '-';
+  $('g-cnt').textContent = rounds.length + '라운드';
+  const sp = $('g-spark');
+  if (rounds.length) {
+    const best = rounds.reduce((a, b) => +a.score <= +b.score ? a : b);
+    const avg = Math.round(rounds.reduce((a, b) => a + +b.score, 0) / rounds.length * 10) / 10;
+    const last = rounds[rounds.length - 1];
+    $('g-best').textContent = best.score; $('g-avg').textContent = avg; $('g-last').textContent = last.score;
+    $('g-cap').textContent = `${rounds.length}라운드 기준 · 최근 ${last.course}`;
+    $('h-golf-sub').textContent = `최근 ${last.course} ${last.score}타`;
+    const pts = rounds.slice(-12).map(r => +r.score);
+    if (pts.length > 1) {
+      const mn = Math.min(...pts) - 2, mx = Math.max(...pts) + 2;
+      const xy = pts.map((v, i) => [i * 300 / (pts.length - 1), 6 + (v - mn) / (mx - mn) * 58]);
+      const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      sp.innerHTML = `<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ADE80" stop-opacity=".35"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></linearGradient></defs>
+        <path d="${d} L300 70 L0 70Z" fill="url(#gg)"/><path d="${d}" fill="none" stroke="#4ADE80" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    } else sp.innerHTML = '';
+  } else {
+    ['g-best', 'g-avg', 'g-last'].forEach(id => $(id).textContent = '-');
+    $('g-cap').textContent = '라운드를 기록하면 자동 계산됩니다';
+    $('h-golf-sub').textContent = '라운드 기록 없음';
+    sp.innerHTML = '';
+  }
+  $('golf-logs').innerHTML = rounds.length ? rounds.map((r, i) => ({ ...r, i })).reverse().map(r =>
+    `<div class="li"><span class="score ${scoreCls(r.score)}">${r.score}</span>
+     <span class="body"><b>${esc(r.course)}</b><span>${r.date.replace(/-/g, '.')}${r.cr ? ' · CR ' + r.cr + '/' + (r.slope || 113) : ''}</span></span>
+     <span class="end"><button class="del" onclick="delRound(${r.i})" aria-label="삭제">×</button></span></div>`
+  ).join('') : '<div class="empty">라운드 기록이 없습니다</div>';
+}
+function addRound() {
+  const score = $('gf-score').value; if (!score) return toast('스코어를 입력하세요');
+  rounds.push({ date: $('gf-date').value || today(), course: $('gf-course').value.trim() || '미지정', score, cr: $('gf-cr').value, slope: $('gf-slope').value });
+  rounds.sort((a, b) => a.date.localeCompare(b.date)); store.set('rounds', rounds);
+  ['gf-course', 'gf-score', 'gf-cr', 'gf-slope'].forEach(id => $(id).value = '');
+  renderGolf(); renderTicker(); toast(score + '타 저장됨');
+}
+function delRound(i) { if (!confirm('이 라운드를 삭제할까요?')) return; rounds.splice(i, 1); store.set('rounds', rounds); renderGolf(); renderTicker(); }
+
+/* ── SNS · 블로그 ── */
+// 기본 템플릿 주소(https://instagram.com/ 등)는 "미등록"으로 취급
+function hasUrl(s) {
+  const m = /^https?:\/\/([^/]+\.[^/]+)(\/.*)?$/.exec((s.url || '').trim());
+  if (!m) return false;
+  const path = (m[2] || '').replace(/^\/@?/, '').replace(/\/$/, '');
+  return path.length > 0 || !/(instagram|facebook|tiktok|threads)\./.test(m[1]);
+}
+function renderSns() {
+  $('sns-list').innerHTML = snsLinks.map((s, i) =>
+    `<div class="ch"><button class="del x" onclick="delSns(${i})" aria-label="삭제">×</button>
+      <div class="top"><span class="sns-ic" style="background:${esc(s.c || '#5EA8FF')}">${esc(s.k || s.name[0])}</span><b>${esc(s.name)}</b></div>
+      <div class="acts">${hasUrl(s) ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">열기</a>` : `<button class="unset" onclick="editSns(${i})">URL 등록</button>`}<button class="edit" onclick="editSns(${i})">수정</button></div></div>`
+  ).join('');
+  const linked = snsLinks.filter(hasUrl);
+  $('home-links').innerHTML = linked.map(s =>
+    `<a class="sns-chip" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sns-ic" style="background:${esc(s.c || '#5EA8FF')}">${esc(s.k || s.name[0])}</span>${esc(s.name)}</a>`
+  ).join('') || '<div class="muted">SNS 탭에서 채널 URL을 등록하면 여기에 표시됩니다</div>';
+  $('h-sns').innerHTML = snsLinks.length + '<small>채널</small>';
+  $('h-sns-sub').textContent = `${linked.length}개 연결 · 아이디어 ${ideas.length}개`;
+}
+function addSns() {
+  const n = $('sn-name').value.trim(); if (!n) return toast('채널명을 입력하세요');
+  snsLinks.push({ name: n, url: $('sn-url').value.trim(), c: '#5EA8FF', k: n[0].toUpperCase() });
+  store.set('sns', snsLinks); $('sn-name').value = ''; $('sn-url').value = ''; renderSns(); toast(n + ' 추가됨');
+}
+function editSns(i) {
+  const u = prompt(snsLinks[i].name + ' 주소 (예: https://instagram.com/계정명)', snsLinks[i].url);
+  if (u !== null) { snsLinks[i].url = u.trim(); store.set('sns', snsLinks); renderSns(); toast('주소 저장됨'); }
+}
+function delSns(i) { if (!confirm(snsLinks[i].name + ' 채널을 삭제할까요?')) return; snsLinks.splice(i, 1); store.set('sns', snsLinks); renderSns(); }
+
+const IDEA_CATS = ['골프', '맛집', '여행', '차', 'AI', '기타'];
+let ideaCat = '골프';
+function renderIdeas() {
+  seg('idea-seg', IDEA_CATS.map(c => [c, c]), ideaCat, v => ideaCat = v);
+  $('idea-cnt').textContent = ideas.length + '개';
+  $('idea-list').innerHTML = ideas.length ? ideas.map((x, i) =>
+    `<div class="li" style="padding:9px 0"><span class="tag t-pk">${esc(x.cat)}</span><span class="body"><b style="font-weight:600">${esc(x.t)}</b></span><span class="end"><button class="del" onclick="delIdea(${i})" aria-label="삭제">×</button></span></div>`
+  ).join('') : '<div class="empty">아이디어를 메모해 두세요</div>';
+}
+function addIdea() {
+  const v = $('idea-in').value.trim(); if (!v) return;
+  ideas.unshift({ t: v, cat: ideaCat }); store.set('ideas', ideas); $('idea-in').value = ''; renderIdeas(); renderSns(); toast('아이디어 저장됨');
+}
+function delIdea(i) { ideas.splice(i, 1); store.set('ideas', ideas); renderIdeas(); renderSns(); }
+
+/* ── 내 앱 ── */
+function renderApps() {
+  $('app-list').innerHTML = apps.map((a, i) =>
+    `<a class="app" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="ai">${esc(a.icon || '📱')}</span>
+      <span class="body"><b>${esc(a.name)}</b><span>${esc(a.desc || a.url.replace(/^https?:\/\//, ''))}</span></span>
+      <button class="del" onclick="event.preventDefault();event.stopPropagation();delApp(${i})" aria-label="삭제">×</button></a>`
+  ).join('') || '<div class="muted">+ 앱 추가로 자주 쓰는 앱을 등록하세요</div>';
+}
+function addApp() {
+  const name = prompt('앱 이름'); if (!name) return;
+  let url = prompt('앱 주소 (https://...)'); if (!url) return;
+  url = url.trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url;
+  const desc = prompt('한 줄 설명 (선택)', '') || '';
+  const icon = prompt('아이콘 이모지 (선택)', '📱') || '📱';
+  apps.push({ id: 'u' + Date.now(), icon, name: name.trim(), desc, url });
+  store.set('apps', apps); renderApps(); toast(name + ' 추가됨');
+}
+function delApp(i) {
+  if (!confirm(apps[i].name + ' 을(를) 목록에서 삭제할까요?')) return;
+  removedApps.push(apps[i].id); store.set('removedApps', removedApps);
+  apps.splice(i, 1); store.set('apps', apps); renderApps();
+}
+
+/* ── 일정 ── */
+const CATS = ['골프', '업무', '차량', '투자', '개인'];
+const CAT_C = { '골프': 'var(--green)', '업무': 'var(--blue)', '차량': 'var(--cyan)', '투자': 'var(--amber)', '개인': 'var(--pink)', 'Google': '#4285F4' };
+const CAT_T = { '골프': 't-em', '업무': 't-blue', '차량': 't-blue', '투자': 't-am', '개인': 't-pk', 'Google': 't-blue' };
+let schedCat = '골프', showPast = false, EVS = [];
+function dday(dateStr) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((new Date(dateStr + 'T00:00:00') - t) / 86400000);
+  return diff === 0 ? 'D-Day' : diff > 0 ? 'D-' + diff : 'D+' + (-diff);
+}
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function renderSched() {
+  seg('sc-cat-seg', CATS.map(c => [c, c]), schedCat, v => schedCat = v);
+  const t = today();
+  const wk = ymd(new Date(Date.now() + 7 * 86400000));
+  const sorted = allEvents();
+  const upcoming = sorted.filter(s => s.date >= t);
+  const list = showPast ? sorted : upcoming;
+  let html = '', curD = '';
+  EVS = [];
+  list.forEach(s => {
+    if (s.date !== curD) {
+      curD = s.date; const d = new Date(s.date + 'T00:00:00');
+      html += `<div class="tl-date ${s.date === t ? 'today' : ''}"><span class="dd">${dday(s.date)}</span>${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})</div>`;
+    }
+    const k = EVS.push(s) - 1;
+    html += `<div class="ev ${s.date < t ? 'past' : ''}" style="--evc:${CAT_C[s.cat] || 'var(--violet)'}"><span class="tm">${s.time || '종일'}</span>
+      <span class="body">${s.src === 'g' && s.link ? `<a class="glink" href="${esc(s.link)}" target="_blank" rel="noopener"><b>${esc(s.title)}</b></a>` : `<b>${esc(s.title)}</b>`}${s.src === 'g' ? '<span class="tag t-blue" style="margin-top:3px"><span class="gbadge sm">G</span>Google</span>' : `<span class="tag ${CAT_T[s.cat] || 't-vl'}" style="margin-top:3px">${esc(s.cat)}</span>`}</span>
+      <button class="ph" onclick="downloadIcs([EVS[${k}]])" aria-label="휴대폰 캘린더에 추가" title="휴대폰 캘린더에 추가">📲</button>
+      <button class="del" onclick="${s.src === 'g' ? `gcalDel('${esc(s.gid)}')` : `delSched(${s.i})`}" aria-label="삭제">×</button></div>`;
+  });
+  $('sched-list').innerHTML = html || `<div class="empty">${showPast ? '일정이 없습니다' : '다가오는 일정이 없습니다'}</div>`;
+  $('sc-past-btn').textContent = showPast ? '예정만 보기' : '지난 일정 보기';
+  const nx = upcoming[0];
+  $('sc-dd').textContent = nx ? dday(nx.date) : '-';
+  $('sc-next').textContent = nx ? `${nx.title} · ${nx.date.slice(5).replace('-', '/')}${nx.time ? ' ' + nx.time : ''}` : '등록된 일정이 없습니다';
+  $('sc-today').textContent = upcoming.filter(s => s.date === t).length;
+  $('sc-week').textContent = upcoming.filter(s => s.date <= wk).length;
+  $('sc-all').textContent = upcoming.length;
+  $('h-sched').innerHTML = upcoming.length + '<small>건</small>';
+  $('h-sched-sub').textContent = nx ? `${dday(nx.date)} · ${nx.title}` : '등록된 일정 없음';
+}
+function togglePast() { showPast = !showPast; renderSched(); }
+async function addSched() {
+  const s = { date: $('sc-date').value, time: $('sc-time').value, cat: schedCat, title: $('sc-title').value.trim() };
+  if (!s.date || !s.title) return toast('날짜와 내용을 입력하세요');
+  if ($('sc-phone').checked) downloadIcs([s]);
+  if (gcalReady() && $('sc-gcal').checked) {
+    try { await gcalInsert(s); $('sc-title').value = ''; $('sc-time').value = ''; renderSched(); renderTicker(); return toast('구글 캘린더에 저장됨'); }
+    catch (e) { toast('구글 저장 실패 — 앱에만 저장합니다'); }
+  }
+  scheds.push(s); store.set('scheds', scheds);
+  $('sc-title').value = ''; $('sc-time').value = '';
+  renderSched(); renderTicker(); toast(dday(s.date) + ' 일정 저장됨');
+}
+function delSched(i) { if (!confirm('이 일정을 삭제할까요?')) return; scheds.splice(i, 1); store.set('scheds', scheds); renderSched(); renderTicker(); }
+
+/* ── AI 비서 (Claude API) ── */
+function buildContext() {
+  const t = today();
+  return `당신은 '원프로'의 개인 AI 비서입니다. 한국어로 간결하고 실용적으로 답하세요.
+[사용자 데이터]
+- 오늘: ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}
+- 관심종목: ${stocks.map(s => `${s.name}(${s.code})`).join(', ') || '없음'}
+- 차량: 제네시스 G80 2.5T AWD, 기아 EV6 롱레인지 / 이번 달 차량비 ${won(monthCarCost())}원
+- 차량기록(최근): ${carLogs.slice(-12).map(l => `${l.date} ${VEH[l.veh].name} ${l.type} ${l.cost ? l.cost + '원' : ''} ${l.odo ? l.odo + 'km' : ''} ${l.memo || ''}`).join(' | ') || '없음'}
+- 골프: 핸디캡 ${calcHcp() ?? '미산출'}, ${rounds.length}라운드, 최근: ${rounds.slice(-10).map(r => `${r.date} ${r.course} ${r.score}타`).join(' | ') || '없음'}
+- 블로그/SNS: ${snsLinks.map(s => s.name).join(', ')} (주제: 골프·맛집·여행·차·AI)
+- 콘텐츠 아이디어: ${ideas.slice(0, 15).map(x => `[${x.cat}] ${x.t}`).join(', ') || '없음'}
+- 예정 일정(구글 캘린더 포함): ${allEvents().filter(s => s.date >= t).slice(0, 20).map(s => `${s.date}${s.time ? ' ' + s.time : ''} [${s.cat}] ${s.title}`).join(' | ') || '없음'}
+투자 관련 질문에는 정보만 제공하고 매수/매도 판단은 사용자 몫임을 짧게 언급하세요.`;
+}
+function addMsg(cls, text) {
+  const log = $('chat-log'), d = document.createElement('div');
+  d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+function quick(t) { $('chat-input').value = t; sendChat(); }
+async function sendChat() {
+  const inp = $('chat-input'), text = inp.value.trim(); if (!text) return;
+  inp.value = ''; addMsg('u', text);
+  chatHistory.push({ role: 'user', content: text });
+  const think = addMsg('a think', '생각 중…');
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) { headers['x-api-key'] = apiKey; headers['anthropic-version'] = '2023-06-01'; headers['anthropic-dangerous-direct-browser-access'] = 'true'; }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers,
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, system: buildContext(), messages: chatHistory.slice(-12) })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const reply = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n') || '응답을 받지 못했습니다.';
+    think.classList.remove('think'); think.textContent = reply;
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    think.classList.remove('think');
+    think.textContent = apiKey ? '연결에 실패했습니다. API 키를 확인해 주세요. (상단 ⚙ API 키)' : '먼저 상단 ⚙ API 키 버튼으로 Anthropic API 키를 등록해 주세요. (console.anthropic.com에서 발급)';
+    chatHistory.pop();
+  }
+  $('chat-log').scrollTop = 1e9;
+}
+function setApiKey() {
+  const k = prompt('Anthropic API 키 (이 기기에만 저장됩니다. 비우면 삭제)', apiKey);
+  if (k === null) return;
+  apiKey = k.trim(); store.set('apiKey', apiKey); updateAiSub();
+  addMsg('a', apiKey ? 'API 키가 저장되었습니다. 질문해 보세요.' : 'API 키가 삭제되었습니다.');
+}
+function updateAiSub() { $('h-ai-sub').textContent = apiKey ? '연결됨 · 내 데이터 기반' : 'API 키 등록 필요'; }
+
+/* ── 앱 설치 (PWA) ── */
+let deferredPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (!isStandalone()) $('installBtn').classList.add('show'); });
+window.addEventListener('appinstalled', () => { $('installBtn').classList.remove('show'); toast('설치 완료! 홈 화면에서 실행하세요'); });
+function openSheet(html) { $('sheet-in').innerHTML = html + '<button class="btn blue wide" style="margin-top:16px" onclick="closeSheet()">확인</button>'; $('sheet').classList.add('show'); }
+function closeSheet() { $('sheet').classList.remove('show'); }
+async function installApp() {
+  if (deferredPrompt) { deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; if (r.outcome === 'accepted') $('installBtn').classList.remove('show'); return; }
+  const ua = navigator.userAgent;
+  const head = async f => { try { const r = await fetch(f, { cache: 'no-store' }); return r.ok && !/text\/html/.test(r.headers.get('content-type') || ''); } catch (e) { return false; } };
+  const c = {
+    https: location.protocol === 'https:',
+    manifest: await head('manifest.webmanifest'),
+    sw: await head('sw.js'),
+    icon: await head('icon-512.png'),
+    swOn: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+    inApp: /NAVER|KAKAOTALK|Instagram|FBAN|FBAV|Line\/|DaumApps|wv\)/i.test(ua),
+    ios: /iphone|ipad|ipod/i.test(ua), samsung: /SamsungBrowser/i.test(ua)
+  };
+  const row = (n, v) => `<div class="ck"><span>${n}</span><span class="${v ? 'ok' : 'ng'}">${v ? '정상' : '문제'}</span></div>`;
+  let msg;
+  if (c.inApp) msg = '지금 <b>네이버·카카오톡 등 앱 안의 브라우저</b>에서 열려 있어 설치가 안 됩니다.<br>화면 메뉴에서 <b>"다른 브라우저로 열기"</b>를 눌러 <b>Chrome</b>으로 연 뒤 다시 <b>앱 설치</b>를 누르세요.';
+  else if (!c.manifest || !c.sw || !c.icon) msg = '<b>배포 폴더에 앱 파일이 빠져 있습니다.</b> 그래서 브라우저 바로가기만 만들어집니다.<br>압축을 푼 <b>wonpro-app 폴더 전체</b>(index.html, manifest.webmanifest, sw.js, 아이콘 4개)를 Netlify 프로젝트의 배포 영역에 다시 끌어다 놓으세요. zip 파일 자체나 index.html만 올리면 안 됩니다.';
+  else if (c.ios) msg = 'Safari 하단 <b>공유(⬆)</b> → <b>"홈 화면에 추가"</b>를 누르세요. (iPhone은 Safari에서만 설치됩니다)';
+  else if (!c.swOn) msg = '앱 파일은 정상입니다. <b>이 페이지를 한 번 새로고침</b>한 뒤 다시 <b>앱 설치</b>를 누르세요. 그래도 안 되면 Chrome 메뉴(⋮) → <b>"앱 설치"</b>를 누르세요.';
+  else if (c.samsung) msg = '삼성 인터넷: 주소창 오른쪽 <b>⬇(설치) 아이콘</b>을 누르거나, 메뉴(≡) → <b>"현재 페이지 추가" → "앱스 화면"</b>을 선택하세요.<br>Chrome에서 여시면 더 확실하게 설치됩니다.';
+  else msg = 'Chrome 메뉴(⋮) → <b>"앱 설치"</b>를 누르세요.<br>"홈 화면에 추가"만 보이면 그것을 누른 뒤 <b>"설치"</b>를 선택하세요. 이미 설치되어 있다면 앱 목록에서 "원프로 AI"를 찾아 실행하세요.';
+  openSheet(`<h4>앱 설치</h4>${row('보안 연결(https)', c.https)}${row('앱 정보 파일(manifest)', c.manifest)}${row('오프라인 파일(sw.js)', c.sw)}${row('앱 아이콘', c.icon)}${row('앱 엔진 작동', c.swOn)}<div class="msg2">${msg}</div>`);
+}
+if (!isStandalone()) $('installBtn').classList.add('show');
+
+/* ── 휴대폰 · 삼성 캘린더 (.ics 주고받기 + 공유받기) ── */
+const pad2 = n => String(n).padStart(2, '0');
+const icsEsc = t => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+function buildIcs(list) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//WonPro AI//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE'];
+  list.forEach((e, n) => {
+    const d = e.date.replace(/-/g, '');
+    L.push('BEGIN:VEVENT', `UID:wonpro-${d}-${(e.time || '').replace(':', '')}-${n}-${Date.now()}@wonpro`, 'DTSTAMP:' + stamp);
+    if (e.time) {
+      const st = new Date(e.date + 'T' + e.time + ':00'), en = new Date(st.getTime() + 3600000);
+      const f = x => ymd(x).replace(/-/g, '') + 'T' + pad2(x.getHours()) + pad2(x.getMinutes()) + '00';
+      L.push('DTSTART;TZID=Asia/Seoul:' + f(st), 'DTEND;TZID=Asia/Seoul:' + f(en));
+    } else {
+      const nx = new Date(e.date + 'T00:00:00'); nx.setDate(nx.getDate() + 1);
+      L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + ymd(nx).replace(/-/g, ''));
+    }
+    L.push('SUMMARY:' + icsEsc(e.title), 'DESCRIPTION:' + icsEsc('원프로 AI 플랫폼 · ' + (e.cat || '')),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n');
+}
+async function downloadIcs(list) {
+  if (!list || !list.length) return toast('내보낼 일정이 없습니다');
+  const name = list.length === 1 ? 'wonpro-' + list[0].date.replace(/-/g, '') + (list[0].time ? '-' + list[0].time.replace(':', '') : '') + '.ics' : 'wonpro-schedule.ics';
+  const file = new File([buildIcs(list)], name, { type: 'text/calendar' });
+  // 모바일: 공유 시트로 바로 캘린더 앱에 보내기, 안 되면 파일 다운로드
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      await navigator.share({ files: [file], title: list.length === 1 ? list[0].title : '원프로 일정' });
+      return toast('캘린더 앱을 선택해 저장하세요');
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(list.length === 1 ? '다운로드된 파일을 열면 캘린더에 추가됩니다' : `${list.length}건 내보냄 — 파일을 열어 캘린더에 추가하세요`);
+}
+function exportAll() {
+  const t = today(), list = scheds.filter(e => e.date >= t);
+  if (!list.length) return toast('앱에 저장된 예정 일정이 없습니다 (구글 일정은 이미 휴대폰과 동기화됩니다)');
+  if (confirm(`앱에만 있는 예정 일정 ${list.length}건을 휴대폰 캘린더로 내보낼까요?`)) downloadIcs(list);
+}
+function parseIcs(text) {
+  const lines = String(text).replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
+  const out = []; let ev = null;
+  const unesc = v => v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+  const toLocal = (params, v) => {
+    const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/.exec(v); if (!m) return null;
+    if (!m[4] || /VALUE=DATE(?!-)/.test(params)) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: '' };
+    if (m[7]) { const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])); return { date: ymd(d), time: hm(d) }; }
+    return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` };
+  };
+  for (const ln of lines) {
+    if (/^BEGIN:VEVENT/i.test(ln)) ev = {};
+    else if (/^END:VEVENT/i.test(ln)) { if (ev && ev.date) out.push({ date: ev.date, time: ev.time || '', title: ev.title || '(제목 없음)', cat: '개인' }); ev = null; }
+    else if (ev) {
+      const i = ln.indexOf(':'); if (i < 0) continue;
+      const key = ln.slice(0, i), val = ln.slice(i + 1), name = key.split(';')[0].toUpperCase();
+      if (name === 'SUMMARY') ev.title = unesc(val);
+      else if (name === 'DTSTART') Object.assign(ev, toLocal(key, val) || {});
+    }
+  }
+  return out;
+}
+function guessCat(title) {
+  if (/골프|CC|티오프|라운딩|컨트리클럽/i.test(title)) return '골프';
+  if (/정비|주유|충전|세차|차량|타이어|오일/.test(title)) return '차량';
+  if (/주식|투자|배당|증권/.test(title)) return '투자';
+  if (/회의|보고|미팅|업무|SAP|출장|워크숍/i.test(title)) return '업무';
+  return '개인';
+}
+function importEvents(list) {
+  let added = 0;
+  list.forEach(e => {
+    e.cat = guessCat(e.title);
+    if (allEvents().some(x => x.date === e.date && (x.time || '') === (e.time || '') && x.title === e.title)) return;
+    scheds.push(e); added++;
+  });
+  store.set('scheds', scheds); renderSched(); renderTicker();
+  toast(added ? `휴대폰 일정 ${added}건 가져옴` : (list.length ? '이미 등록된 일정입니다' : '일정을 찾지 못했습니다'));
+  if (added) go('sched');
+}
+async function importIcsFiles(files) {
+  const all = [];
+  for (const f of files) { try { all.push(...parseIcs(await f.text())); } catch (e) {} }
+  importEvents(all);
+}
+// 삼성 캘린더 → 공유 → "원프로 AI" 로 들어온 일정 처리 (설치된 앱에서만)
+async function handleShared() {
+  const q = new URLSearchParams(location.search); if (!q.has('shared')) return;
+  history.replaceState(null, '', location.pathname + '#sched');
+  try {
+    const c = await caches.open('wonpro-share'); const r = await c.match('/shared-item');
+    if (!r) return; const data = await r.json(); await c.delete('/shared-item');
+    const evs = data.ics ? parseIcs(data.ics) : [];
+    if (evs.length) return importEvents(evs);
+    const txt = [data.title, data.text].filter(Boolean).join(' ').trim();
+    if (txt) { go('sched'); $('sc-title').value = txt.slice(0, 80); $('sc-title').focus(); toast('공유받은 내용을 입력란에 넣었습니다 — 날짜 확인 후 저장'); }
+  } catch (e) {}
+}
+function samsungGuide() {
+  openSheet(`<h4>📱 삼성 캘린더 연동 방법</h4>
+  <div class="msg2" style="margin-top:0"><b>가장 좋은 방법: 삼성 캘린더를 구글 계정과 동기화</b><br>그러면 삼성 캘린더 일정 ↔ 구글 캘린더 ↔ 이 앱이 자동으로 연결됩니다.</div>
+  <ol style="margin-top:12px">
+    <li>휴대폰 <b>설정 → 계정 및 백업 → 계정 관리</b>에서 구글 계정 선택 → <b>계정 동기화</b> → <b>캘린더</b> 켜기</li>
+    <li>삼성 캘린더 앱 → <b>≡ 메뉴 → 캘린더 관리</b>에서 구글 계정 캘린더가 켜져 있는지 확인</li>
+    <li>삼성 캘린더에서 새 일정을 만들 때 캘린더를 <b>구글 계정(Gmail)</b>으로 선택 <br>(기본값을 바꾸려면 ≡ → ⚙ 설정 → <b>기본 캘린더</b>)</li>
+    <li>이 앱 일정 탭에서 <b>Google 캘린더 연결</b> → 이후 자동으로 함께 표시</li>
+  </ol>
+  <h4 style="margin-top:18px;font-size:15px">삼성 계정·휴대폰에만 저장된 일정은?</h4>
+  <ul>
+    <li><b>한 건씩 보내기:</b> 삼성 캘린더에서 일정 열기 → <b>공유</b> → <b>파일(.ics)</b> → 목록에서 <b>원프로 AI</b> 선택 (앱으로 설치된 경우)</li>
+    <li><b>파일로 가져오기:</b> 공유 → 파일(.ics)로 저장한 뒤 이 화면의 <b>휴대폰 일정 가져오기</b>로 선택</li>
+    <li><b>앱 → 휴대폰:</b> 타임라인 일정 옆 <b>📲</b> 또는 <b>앱 일정 내보내기</b>를 누르고 <b>삼성 캘린더</b>를 선택</li>
+  </ul>
+  <div class="note">웹 앱은 보안상 휴대폰 캘린더를 직접 읽을 수 없어 공유·파일 방식을 씁니다. 구글 동기화를 켜 두면 이 과정 없이 자동으로 연결됩니다.</div>`);
+}
+
+/* ── Google 캘린더 연동 (Google Identity Services + Calendar API) ── */
+const GCAL = { clientId: store.get('gcalClientId', ''), token: store.get('gcalToken', null), events: store.get('gcalEvents', []), synced: store.get('gcalSynced', '') };
+const gTokenValid = () => !!(GCAL.token && GCAL.token.exp > Date.now() + 60000);
+const gcalReady = () => !!(GCAL.clientId && store.get('gcalConsented', false));
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return res();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => res(); s.onerror = () => rej(new Error('구글 로그인 모듈을 불러오지 못했습니다')); document.head.appendChild(s);
+  });
+}
+async function gcalAuth(forceConsent) {
+  await loadGis();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: GCAL.clientId, scope: 'https://www.googleapis.com/auth/calendar.events',
+      callback: r => { if (r.error) return rej(r); GCAL.token = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }; store.set('gcalToken', GCAL.token); store.set('gcalConsented', true); res(); },
+      error_callback: e => rej(e)
+    });
+    tc.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
+  });
+}
+async function gapi(path, opts = {}) {
+  if (!gTokenValid()) await gcalAuth(false);
+  const r = await fetch('https://www.googleapis.com/calendar/v3' + path, { ...opts, headers: { Authorization: 'Bearer ' + GCAL.token.t, 'Content-Type': 'application/json' } });
+  if (r.status === 401) { GCAL.token = null; store.set('gcalToken', null); throw new Error('인증 만료'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+async function gcalSync() {
+  const from = new Date(); from.setDate(from.getDate() - 30);
+  const to = new Date(); to.setDate(to.getDate() + 120);
+  const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '250' });
+  const d = await gapi('/calendars/primary/events?' + q);
+  GCAL.events = (d.items || []).filter(e => e.status !== 'cancelled' && e.start).map(e => {
+    const allDay = !!e.start.date, dt = new Date(allDay ? e.start.date + 'T00:00:00' : e.start.dateTime);
+    return { gid: e.id, title: e.summary || '(제목 없음)', date: ymd(dt), time: allDay ? '' : hm(dt), link: e.htmlLink || '' };
+  });
+  GCAL.synced = new Date().toISOString();
+  store.set('gcalEvents', GCAL.events); store.set('gcalSynced', GCAL.synced);
+  renderSched(); renderTicker(); renderGcal();
+}
+async function gcalInsert(s) {
+  let body;
+  if (s.time) {
+    const st = new Date(s.date + 'T' + s.time + ':00'), en = new Date(st.getTime() + 3600000);
+    const f = d => ymd(d) + 'T' + hm(d) + ':00';
+    body = { start: { dateTime: f(st), timeZone: 'Asia/Seoul' }, end: { dateTime: f(en), timeZone: 'Asia/Seoul' } };
+  } else {
+    const nx = new Date(s.date + 'T00:00:00'); nx.setDate(nx.getDate() + 1);
+    body = { start: { date: s.date }, end: { date: ymd(nx) } };
+  }
+  body.summary = s.title; body.description = '원프로 AI 플랫폼에서 추가 · ' + s.cat;
+  const e = await gapi('/calendars/primary/events', { method: 'POST', body: JSON.stringify(body) });
+  GCAL.events.push({ gid: e.id, title: s.title, date: s.date, time: s.time, link: e.htmlLink || '' });
+  store.set('gcalEvents', GCAL.events);
+}
+async function gcalDel(gid) {
+  const ev = GCAL.events.find(e => e.gid === gid); if (!ev) return;
+  if (!confirm(`구글 캘린더에서 "${ev.title}" 일정을 삭제할까요?`)) return;
+  try { await gapi('/calendars/primary/events/' + encodeURIComponent(gid), { method: 'DELETE' }); }
+  catch (e) { if (!/410|404/.test(e.message)) return toast('삭제 실패 — 다시 시도하세요'); }
+  GCAL.events = GCAL.events.filter(e => e.gid !== gid); store.set('gcalEvents', GCAL.events);
+  renderSched(); renderTicker(); toast('구글 캘린더에서 삭제됨');
+}
+async function gcalMain() {
+  if (!GCAL.clientId) return gcalSetup();
+  const btn = $('gcal-btn'); btn.disabled = true; btn.textContent = '연결 중…';
+  try {
+    if (!gTokenValid()) await gcalAuth(!store.get('gcalConsented', false));
+    await gcalSync(); toast(`구글 일정 ${GCAL.events.length}건 불러옴`);
+  } catch (e) {
+    console.error(e);
+    const m = String(e && (e.type || e.error || e.message) || '');
+    toast(/popup/i.test(m) ? '팝업이 차단됐습니다 — 다시 눌러 주세요' : '연결 실패 — 설정 방법을 확인하세요');
+  }
+  btn.disabled = false; renderGcal();
+}
+function gcalDisconnect() {
+  if (!confirm('구글 캘린더 연결을 해제할까요? (구글 캘린더의 일정은 지워지지 않습니다)')) return;
+  try { if (GCAL.token && window.google) google.accounts.oauth2.revoke(GCAL.token.t, () => {}); } catch (e) {}
+  GCAL.token = null; GCAL.events = []; GCAL.synced = '';
+  ['gcalToken', 'gcalEvents', 'gcalSynced'].forEach(k => store.set(k, k === 'gcalEvents' ? [] : null)); store.set('gcalConsented', false);
+  closeSheet(); renderSched(); renderTicker(); renderGcal(); toast('연결 해제됨');
+}
+function gcalSaveId() {
+  const v = $('gcal-id-in').value.trim();
+  if (v && !/\.apps\.googleusercontent\.com$/.test(v)) return toast('클라이언트 ID는 ...apps.googleusercontent.com 으로 끝납니다');
+  GCAL.clientId = v; store.set('gcalClientId', v); closeSheet(); renderGcal();
+  if (v) { toast('저장됨 — 이제 연결하기를 누르세요'); }
+}
+function gcalSetup() {
+  const origin = location.origin;
+  openSheet(`<h4><span class="gbadge sm">G</span>구글 캘린더 연결 설정 (최초 1회)</h4>
+  <ol>
+    <li><b>console.cloud.google.com</b> 접속 → 상단에서 <b>새 프로젝트</b> 만들기 (이름: 원프로AI)</li>
+    <li>검색창에 <b>Google Calendar API</b> → <b>사용</b> 클릭</li>
+    <li><b>API 및 서비스 → OAuth 동의 화면</b> → 외부 선택 → 앱 이름·이메일만 입력 후 저장. <b>테스트 사용자</b>에 본인 Gmail 추가</li>
+    <li><b>사용자 인증 정보 → + 사용자 인증 정보 만들기 → OAuth 클라이언트 ID</b> → 유형: <b>웹 애플리케이션</b></li>
+    <li><b>승인된 JavaScript 원본</b>에 아래 주소를 그대로 추가 → 만들기<br><code>${esc(origin)}</code></li>
+    <li>생성된 <b>클라이언트 ID</b>를 복사해 아래에 붙여넣기</li>
+  </ol>
+  <div class="f1"><input id="gcal-id-in" placeholder="xxxx.apps.googleusercontent.com" value="${esc(GCAL.clientId)}"></div>
+  <button class="btn blue wide" onclick="gcalSaveId()">클라이언트 ID 저장</button>
+  <div class="note">처음 연결할 때 "확인되지 않은 앱" 화면이 나오면 <b>고급 → 원프로AI(으)로 이동</b>을 누르면 됩니다. 본인만 쓰는 앱이라 정상입니다. 일정 데이터는 이 기기와 구글 사이에서만 오갑니다.</div>
+  ${gcalReady() ? '<button class="btn ghost wide" onclick="gcalDisconnect()">연결 해제</button>' : ''}`);
+}
+function renderGcal() {
+  const st = $('gcal-status'), btn = $('gcal-btn'), desc = $('gcal-desc');
+  $('gcal-tog').hidden = !gcalReady();
+  if (!GCAL.clientId) { st.textContent = '설정 필요'; btn.textContent = '연결하기'; return; }
+  if (!gcalReady()) { st.textContent = '연결 안 됨'; btn.textContent = '연결하기'; return; }
+  const t = GCAL.synced ? new Date(GCAL.synced) : null;
+  st.textContent = t ? `동기화 ${t.getMonth() + 1}/${t.getDate()} ${hm(t)}` : '연결됨';
+  btn.textContent = '지금 동기화';
+  $('gcal-set').textContent = '설정';
+  desc.textContent = `구글 일정 ${GCAL.events.length}건 표시 중 · 지난 30일 ~ 앞으로 120일`;
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ── 초기화 ── */
+paintIcons();
+['gf-date', 'sc-date', 'c-date'].forEach(id => $(id).value = today());
+renderCarForm(); renderAll(); renderGcal(); updateAiSub(); tickClock();
+if (gcalReady() && gTokenValid()) gcalSync().catch(() => {});
+$('sc-phone').checked = !!store.get('phoneDefault', false);
+handleShared();
+setInterval(tickClock, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  tickClock(); renderAll();
+  if (gcalReady() && gTokenValid() && Date.now() - new Date(GCAL.synced || 0) > 10 * 60000) gcalSync().catch(() => {});
+});
+const h0 = location.hash.slice(1); if (h0 && $('sec-' + h0)) go(h0);
+</script>
+</body>
+</html>
